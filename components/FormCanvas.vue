@@ -1,33 +1,22 @@
 <script setup lang="ts">
 import { useSlideContext } from "@slidev/client";
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 
-// The card is laid out inside the <canvas> (html-in-canvas) and painted into
-// it. It stays a real, interactive DOM subtree: hit testing and a11y come free.
-type DrawableCanvas = HTMLCanvasElement & { requestPaint?: () => void };
+import FormCard from "./FormCard.vue";
+
 type DrawableContext = CanvasRenderingContext2D & {
-  drawElementImage(
-    element: Element,
-    dx: number,
-    dy: number,
-    dw: number,
-    dh: number,
-  ): void;
+  drawElementImage(element: Element, x: number, y: number, w: number, h: number): void;
 };
 
-const canvasEl = ref<DrawableCanvas>();
-const { $nav, $page } = useSlideContext();
-let stopWatch: (() => void) | undefined;
+// paint={false}: markup only. attributes={false}: plain <canvas>, the card
+// stays ordinary fallback content instead of a drawable subtree.
+const props = withDefaults(defineProps<{ paint?: boolean; attributes?: boolean }>(), {
+  paint: true,
+  attributes: true,
+});
 
-// paint={false}: the markup is there but nothing is painted yet.
-// attributes={false}: plain <canvas>, its children stay ordinary fallback
-// content instead of being laid out as a drawable subtree.
-// listen={false}: one single draw, no "paint" listener: later DOM changes
-// (focus, typing) are never repainted.
-const props = withDefaults(
-  defineProps<{ paint?: boolean; attributes?: boolean; listen?: boolean }>(),
-  { paint: true, attributes: true, listen: true },
-);
+const { $nav, $page } = useSlideContext();
+const canvasEl = ref<HTMLCanvasElement>();
 
 function draw() {
   const canvas = canvasEl.value;
@@ -35,9 +24,8 @@ function draw() {
   if (!canvas || !card) return;
   if (!("drawElementImage" in CanvasRenderingContext2D.prototype)) return;
 
+  // The card is 650px wide; the bitmap follows it, ×dpr to stay crisp.
   const dpr = window.devicePixelRatio || 1;
-  // The CSS width is fixed at 650px; the bitmap follows the card, ×dpr to
-  // stay crisp on retina displays.
   canvas.width = Math.round(card.offsetWidth * dpr);
   canvas.height = Math.round(card.offsetHeight * dpr);
   canvas.style.height = `${card.offsetHeight}px`;
@@ -46,46 +34,30 @@ function draw() {
   ctx.drawElementImage(card, 0, 0, canvas.width, canvas.height);
 }
 
-// Listen as early as possible, and ask for a first paint: the listener is
-// attached after the browser's initial layout, so that first paint is lost.
-onMounted(() => {
-  if (!props.paint) return;
-  const canvas = canvasEl.value;
-  if (!canvas) return;
-  if (props.listen) {
-    canvas.addEventListener("paint", draw);
-    canvas.requestPaint?.();
-    return;
-  }
-  // Single draw: the slide may be mounted while hidden, and it fades in on
-  // arrival — drawing mid-fade captures a transparent element. Wait for the
-  // transition to settle, then draw once, once the webfonts are in.
-  stopWatch = watch(
-    () => $nav.value.currentSlideNo === $page.value,
-    (isCurrent) => {
-      if (isCurrent) drawWhenVisible();
-    },
-    { immediate: true, flush: "post" },
-  );
-});
-
+// The slide mounts hidden and fades in, and drawElementImage throws until the
+// card has been painted: retry until both are true.
 function drawWhenVisible() {
   const canvas = canvasEl.value;
-  if (!canvas) return;
+  if (!canvas || $nav.value.currentSlideNo !== $page.value) return;
+
   document.fonts.ready.then(() => {
     try {
       draw();
     } catch {
-      // drawElementImage throws until the element has been painted once.
       requestAnimationFrame(drawWhenVisible);
     }
   });
 }
 
-onBeforeUnmount(() => {
-  stopWatch?.();
-  canvasEl.value?.removeEventListener("paint", draw);
-});
+if (props.paint) {
+  // The watcher fires before the canvas is mounted on a direct page load.
+  onMounted(drawWhenVisible);
+  watch(
+    () => $nav.value.currentSlideNo === $page.value,
+    (isCurrent) => isCurrent && drawWhenVisible(),
+    { flush: "post" },
+  );
+}
 </script>
 
 <template>
@@ -105,7 +77,6 @@ canvas {
   margin: 0 auto;
 }
 
-/* Before the paint code: the box is there, but empty. */
 canvas.is-unpainted {
   outline: 3px dashed var(--line-strong);
 }

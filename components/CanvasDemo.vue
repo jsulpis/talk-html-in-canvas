@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import CodePanel from "./CodePanel.vue";
+import FormCanvas from "./FormCanvas.vue";
+
+withDefaults(defineProps<{ attributes?: boolean; paint?: boolean }>(), {
+  attributes: true,
+  paint: true,
+});
+</script>
+
+<template>
+  <div class="canvas-demo">
+    <FormCanvas :attributes="attributes" :paint="paint" />
+
+    <CodePanel><slot /></CodePanel>
+  </div>
+</template>
+
+<style scoped>
+.canvas-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+:deep(.code-panel) {
+  --slidev-code-font-size: 1.5rem;
+}
+</style>

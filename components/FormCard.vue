@@ -13,7 +13,7 @@ const formEl = ref<HTMLFormElement>();
 const inputEl = ref<HTMLInputElement>();
 const againEl = ref<HTMLButtonElement>();
 
-// Accepted answers, accent- and article-insensitive ("Le mot magique" passes).
+// Accent- and article-insensitive ("Le mot magique" passes).
 const MAGIC_WORDS = ["mot magique", "mot de passe"];
 
 function normalize(value: string) {
@@ -26,8 +26,7 @@ function normalize(value: string) {
     .replace(/^(le|un) /, "");
 }
 
-// The class has to be removed and re-added around a reflow, otherwise the
-// animation only plays on the first wrong answer.
+// Remove and re-add around a reflow, or the shake only plays once.
 function shake() {
   const el = formEl.value;
   if (!el) return;
