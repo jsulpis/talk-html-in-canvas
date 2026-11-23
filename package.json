@@ -15,7 +15,7 @@
     "@slidev/theme-seriph": "latest",
     "gl-matrix": "^3.4.4",
     "three": "0.187.0",
-    "vue": "3.5.33"
+    "vue": "^3.5.45"
   },
   "devEngines": {
     "runtime": {

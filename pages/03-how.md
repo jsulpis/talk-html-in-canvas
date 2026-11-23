@@ -11,6 +11,7 @@ items:
 ---
 layout: default
 clicks: 1
+title: HTML
 ---
 
 <FormDemo>
@@ -26,6 +27,8 @@ clicks: 1
 
 </FormDemo>
 
+---
+title: "HTML in Canvas"
 ---
 
 <CanvasDemo :attributes="false" :paint="false">
@@ -43,6 +46,8 @@ clicks: 1
 
 </CanvasDemo>
 
+---
+title: "HTML-in-Canvas 1/4: attributs"
 ---
 
 <CanvasDemo :paint="false">
@@ -62,6 +67,7 @@ clicks: 1
 
 ---
 clicks: 3
+title: "HTML-in-Canvas 2/4: texture + rendu"
 ---
 
 <ApiGrid>
@@ -80,7 +86,7 @@ const form = canvas.querySelector("form[drawable]");
 ```js
 const ctx = canvas.getContext("2d");
 // ...
-ctx.drawElementImage(form, 0, 0, w, h);
+ctx.drawElementImage(form, 0, 0, width, height);
 ```
 
 </template>
@@ -270,6 +276,8 @@ canvas.updateElementGeometry(form, { canvasTransform: transform });
 
 </CodeWall>
 
+---
+title: "HTML-in-Canvas 2/4: texture + rendu"
 ---
 
 <CanvasDemo>
