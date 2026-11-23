@@ -13,14 +13,14 @@ defineProps<{
 
 <template>
   <div class="semantic-panel">
-    <div v-if="codeClick" v-click="codeClick" class="semantic-code">
+    <CodePanel v-if="codeClick" v-click="codeClick">
       <slot />
-    </div>
-    <div v-else class="semantic-code">
+    </CodePanel>
+    <CodePanel v-else>
       <slot />
-    </div>
+    </CodePanel>
 
-    <div v-if="tree" v-click class="semantic-a11y">
+    <div v-if="tree" v-click class="semantic-a11y click-fade">
       <span class="semantic-a11y-label">Arbre d’accessibilité</span>
       <div class="a11y-tree">
         <div
@@ -49,34 +49,15 @@ defineProps<{
 }
 
 .semantic-panel:has(> .semantic-a11y:not(.slidev-vclick-hidden))
-  > .semantic-code {
+  > .code-panel {
   opacity: 0 !important;
   pointer-events: none;
 }
 
-.semantic-code {
-  --slidev-code-font-size: 1.75rem;
-  --slidev-code-line-height: 1.5;
-  --slidev-code-padding: 24px;
-  --slidev-code-margin: 0;
-  --slidev-code-radius: 0;
-  --slidev-code-background: var(--surface);
-}
-
-.budget-a11y .semantic-code {
+.budget-a11y .code-panel {
   --slidev-code-font-size: 1.55rem;
   --slidev-code-line-height: 1.4;
   --slidev-code-padding: 18px;
-}
-
-.semantic-code :deep(pre.slidev-code) {
-  margin: 18px 0;
-  padding: 24px;
-  overflow: auto;
-  font-size: 1.3125rem;
-  line-height: 1.45;
-  background: #ffffff;
-  border: 1px solid var(--line);
 }
 
 .semantic-a11y {

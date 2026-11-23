@@ -36,6 +36,22 @@
   white-space: pre;
 }
 
+/* Fade v-click targets instead of the default 0.1s pop. The delay lets a
+   moving sibling clear the way first, and is the same on every slide. */
+.slidev-vclick-target.click-fade {
+  transition: opacity 200ms linear;
+}
+
+.click-fade.slidev-vclick-current {
+  transition-delay: calc(var(--motion-duration) * 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .click-fade.slidev-vclick-current {
+    transition-delay: 0s;
+  }
+}
+
 /* Document-level pseudo-elements can't live in a scoped component. */
 ::view-transition-group(vs-title),
 ::view-transition-group(canvas-hero),

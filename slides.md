@@ -22,3 +22,7 @@ src: ./pages/01-why.md
 ---
 src: ./pages/02-what.md
 ---
+
+---
+src: ./pages/03-how.md
+---
