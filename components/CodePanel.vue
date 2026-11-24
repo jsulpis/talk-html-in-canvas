@@ -16,6 +16,6 @@
 .code-panel :deep(pre.slidev-code) {
   margin: 18px 0;
   border: 1px solid var(--line);
-  overflow: auto;
+  overflow: hidden;
 }
 </style>

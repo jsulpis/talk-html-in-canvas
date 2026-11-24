@@ -47,12 +47,12 @@ title: "HTML in Canvas"
 </CanvasDemo>
 
 ---
-title: "HTML-in-Canvas 1/4: attributs"
+title: "HTML-in-Canvas 1/3 : attributs"
 ---
 
 <CanvasDemo :paint="false">
 
-```html {|1,2}
+```html {|1|1,2}
 <canvas content="drawable">
   <form drawable>
     <h2>Ici, on entre sur invitation.</h2>
@@ -67,7 +67,7 @@ title: "HTML-in-Canvas 1/4: attributs"
 
 ---
 clicks: 3
-title: "HTML-in-Canvas 2/4: texture + rendu"
+title: "HTML-in-Canvas 2/3 : texture + rendu"
 ---
 
 <ApiGrid>
@@ -277,7 +277,7 @@ canvas.updateElementGeometry(form, { canvasTransform: transform });
 </CodeWall>
 
 ---
-title: "HTML-in-Canvas 2/4: texture + rendu"
+title: "HTML-in-Canvas 2/3 : texture + rendu"
 ---
 
 <CanvasDemo>
@@ -288,5 +288,36 @@ const form = canvas.querySelector("form");
 
 // draw with Canvas 2D / WebGL / WebGPU
 ```
+
+</CanvasDemo>
+
+
+---
+title: "HTML-in-Canvas 2/3 : texture + rendu"
+---
+
+<CanvasDemo listen count>
+
+````md magic-move
+```js
+const canvas = document.querySelector("canvas");
+const form = canvas.querySelector("form");
+
+canvas.addEventListener("paint", () => {
+  // draw with Canvas 2D / WebGL / WebGPU
+});
+```
+
+```js
+const canvas = document.querySelector("canvas");
+const form = canvas.querySelector("form");
+
+canvas.addEventListener("paint", () => {
+  // draw with Canvas 2D / WebGL / WebGPU
+});
+
+canvas.requestPaint();
+```
+````
 
 </CanvasDemo>

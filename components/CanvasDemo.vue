@@ -2,15 +2,20 @@
 import CodePanel from "./CodePanel.vue";
 import FormCanvas from "./FormCanvas.vue";
 
-withDefaults(defineProps<{ attributes?: boolean; paint?: boolean }>(), {
-  attributes: true,
-  paint: true,
-});
+withDefaults(
+  defineProps<{ attributes?: boolean; paint?: boolean; listen?: boolean; count?: boolean }>(),
+  {
+    attributes: true,
+    paint: true,
+    listen: false,
+    count: false,
+  },
+);
 </script>
 
 <template>
   <div class="canvas-demo">
-    <FormCanvas :attributes="attributes" :paint="paint" />
+    <FormCanvas :attributes="attributes" :paint="paint" :listen="listen" :count="count" />
 
     <CodePanel><slot /></CodePanel>
   </div>

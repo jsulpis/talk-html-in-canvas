@@ -28,7 +28,7 @@ function normalize(value: string) {
 
 // Remove and re-add around a reflow, or the shake only plays once.
 function shake() {
-  const el = formEl.value;
+  const el = inputEl.value;
   if (!el) return;
   el.classList.remove("is-shaking");
   void el.offsetWidth;
@@ -97,7 +97,7 @@ form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: stretch;
-  gap: 12px;
+  gap: 12px 16px;
   width: 650px;
   margin: 0 auto;
   padding: 48px;
@@ -155,6 +155,7 @@ form > button {
   font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
+  transition: background 200ms;
 }
 
 form > button[type="submit"] {
@@ -181,7 +182,7 @@ form > p {
   line-height: 1.2;
 }
 
-form.is-shaking {
+form > input.is-shaking {
   animation: form-shake 400ms;
 }
 

@@ -4,7 +4,7 @@
   /* Motion tokens: these drive every animation in the deck (CSS and JS). */
   --motion-duration: 500ms;
   --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --slidev-transition-duration: 300ms;
+  --slidev-transition-duration: 100ms;
   --bg: #f6f9fd;
   --bg-deep: #edf3fa;
   --surface: #ffffff;

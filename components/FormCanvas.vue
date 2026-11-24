@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSlideContext } from "@slidev/client";
-import { onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import FormCard from "./FormCard.vue";
 
@@ -10,13 +10,32 @@ type DrawableContext = CanvasRenderingContext2D & {
 
 // paint={false}: markup only. attributes={false}: plain <canvas>, the card
 // stays ordinary fallback content instead of a drawable subtree.
-const props = withDefaults(defineProps<{ paint?: boolean; attributes?: boolean }>(), {
-  paint: true,
-  attributes: true,
-});
+// listen={true}: redraw on every "paint" event (focus, typing, resize...).
+// count={true}: show how many paint events came in, revealed on the first click.
+const props = withDefaults(
+  defineProps<{
+    paint?: boolean;
+    attributes?: boolean;
+    listen?: boolean;
+    count?: boolean;
+  }>(),
+  { paint: true, attributes: true, listen: false, count: false },
+);
 
-const { $nav, $page } = useSlideContext();
+const { $clicks, $nav, $page } = useSlideContext();
 const canvasEl = ref<HTMLCanvasElement>();
+const paints = ref(0);
+
+function onPaint() {
+  paints.value++;
+  draw();
+}
+
+// The counter is hidden until the first click: start counting from there.
+watch(
+  () => props.count && $clicks.value >= 1,
+  (shown) => shown && (paints.value = 0),
+);
 
 function draw() {
   const canvas = canvasEl.value;
@@ -51,7 +70,13 @@ function drawWhenVisible() {
 
 if (props.paint) {
   // The watcher fires before the canvas is mounted on a direct page load.
-  onMounted(drawWhenVisible);
+  onMounted(() => {
+    if (props.listen) canvasEl.value?.addEventListener("paint", onPaint);
+    drawWhenVisible();
+  });
+  if (props.listen) {
+    onBeforeUnmount(() => canvasEl.value?.removeEventListener("paint", onPaint));
+  }
   watch(
     () => $nav.value.currentSlideNo === $page.value,
     (isCurrent) => isCurrent && drawWhenVisible(),
@@ -61,20 +86,48 @@ if (props.paint) {
 </script>
 
 <template>
-  <canvas
-    ref="canvasEl"
-    :content="attributes ? 'drawable' : undefined"
-    :class="{ 'is-unpainted': !paint }"
-  >
-    <FormCard :drawable="attributes ? '' : undefined" />
-  </canvas>
+  <div class="form-canvas">
+    <canvas
+      ref="canvasEl"
+      :content="attributes ? 'drawable' : undefined"
+      :class="{ 'is-unpainted': !paint }"
+    >
+      <FormCard :drawable="attributes ? '' : undefined" />
+    </canvas>
+
+    <output v-if="count" v-click class="paint-count">
+      paint: <strong>{{ paints }}</strong>
+    </output>
+  </div>
 </template>
 
 <style scoped>
-canvas {
-  display: block;
+.form-canvas {
+  position: relative;
   width: 650px;
   margin: 0 auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+}
+
+.paint-count {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 2.5rem;
+}
+
+.paint-count strong {
+  color: var(--text);
+  font-size: 3rem;
 }
 
 canvas.is-unpainted {

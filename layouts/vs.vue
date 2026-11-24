@@ -110,15 +110,21 @@ onSlideEnter(async () => {
             ref="htmlOption"
             class="vs-switch-option"
             :class="{ 'is-active': !isCanvas }"
-          >HTML</span>
+            >HTML</span
+          >
           <span
             ref="canvasOption"
             class="vs-switch-option"
             :class="{ 'is-active': isCanvas }"
-          >Canvas</span>
+            >Canvas</span
+          >
         </div>
-        <p v-if="subtitle && !frontmatter.subtitleClick" class="vs-subtitle">{{ subtitle }}</p>
-        <p v-else-if="subtitle" v-click="1" class="vs-subtitle">{{ subtitle }}</p>
+        <p v-if="subtitle && !frontmatter.subtitleClick" class="vs-subtitle">
+          {{ subtitle }}
+        </p>
+        <p v-else-if="subtitle" v-click="1" class="vs-subtitle">
+          {{ subtitle }}
+        </p>
       </header>
 
       <div
@@ -156,15 +162,15 @@ onSlideEnter(async () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: .6ch;
+  gap: 0.6ch;
 }
 
 .vs-divider :deep(.vs-weak) {
   color: var(--text-muted);
   font-size: 0.8em;
   font-weight: 600;
-  letter-spacing: -.1em;
-  margin-right: .35ch;
+  letter-spacing: -0.1em;
+  margin-right: 0.35ch;
 }
 
 .vs-content {
@@ -231,7 +237,7 @@ onSlideEnter(async () => {
   color: var(--text-muted);
   font-weight: 600;
   line-height: 1;
-  border-radius: .5em;
+  border-radius: 0.5em;
   transition: color var(--motion-duration) var(--motion-ease);
 }
 
@@ -456,5 +462,15 @@ onSlideEnter(async () => {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+</style>
+
+<style>
+/* Overview thumbnails (both the overlay and the /overview page) mount fully
+   clicked, so their enter transitions would play
+   on arrival and the thumbnails visibly shift while the overview opens.
+   Slidev marks those pages with `disable-view-transition`. */
+.disable-view-transition * {
+  transition: none !important;
 }
 </style>

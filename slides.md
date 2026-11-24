@@ -10,6 +10,7 @@ canvasWidth: 1920
 aspectRatio: 16/9
 colorSchema: light
 transition: fade
+magicMoveDuration: 300
 drawings:
   persist: false
 duration: 35min
