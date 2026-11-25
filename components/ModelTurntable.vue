@@ -10,6 +10,7 @@ import {
   loadTexture,
 } from "@radiancejs/gl";
 import { mat3, mat4 } from "gl-matrix";
+import FormCard from "./FormCard.vue";
 
 type Vec3 = [number, number, number];
 
@@ -17,6 +18,7 @@ const props = defineProps<{
   src: string;
   mode?: "lit" | "matcap";
   diffuse?: string;
+  form?: boolean;
 }>();
 const mode = props.mode ?? "lit";
 const label =
@@ -25,13 +27,22 @@ const label =
     : "Modèle 3D en rotation, rendu avec Radiance";
 
 const canvas = ref<HTMLCanvasElement | null>(null);
+const ready = ref(false);
 let renderer: ReturnType<typeof glCanvas> | null = null;
+let observer: ResizeObserver | null = null;
+let initializing = false;
 
 const { $nav, $page } = useSlideContext();
 const active = computed(
   () => $nav.value.currentSlideNo === $page.value && !showOverview.value,
 );
-watch(active, (on) => (on ? renderer?.play() : renderer?.pause()));
+watch(active, (on) => {
+  if (!on) return renderer?.pause();
+  // The canvas is blank again after being hidden, so keep the shadow off until
+  // the next frame is rendered.
+  ready.value = false;
+  renderer?.play();
+});
 
 // Models are normalized to the same world height so one fixed camera frames
 // both the alpaca and the duck.
@@ -183,8 +194,12 @@ function buildModel(text: string, materials: Map<string, Vec3>) {
     }
   }
 
-  let minX = Infinity, minY = Infinity, minZ = Infinity;
-  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  let minX = Infinity,
+    minY = Infinity,
+    minZ = Infinity;
+  let maxX = -Infinity,
+    maxY = -Infinity,
+    maxZ = -Infinity;
   for (let i = 0; i < verts.length; i += 3) {
     minX = Math.min(minX, verts[i]);
     maxX = Math.max(maxX, verts[i]);
@@ -211,7 +226,8 @@ function buildModel(text: string, materials: Map<string, Vec3>) {
       (verts[v * 3 + 1] - center[1]) * scale,
       (verts[v * 3 + 2] - center[2]) * scale,
     );
-    if (n >= 0) normalData.push(normals[n * 3], normals[n * 3 + 1], normals[n * 3 + 2]);
+    if (n >= 0)
+      normalData.push(normals[n * 3], normals[n * 3 + 1], normals[n * 3 + 2]);
     else normalData.push(0, 1, 0);
     if (t >= 0) uvData.push(uvs[t * 2], uvs[t * 2 + 1]);
     else uvData.push(0, 0);
@@ -240,72 +256,104 @@ function viewProjection(aspect: number) {
 
 async function init() {
   const el = canvas.value;
-  if (!el || renderer) return;
+  // Slidev mounts hidden slides at 0x0, so wait for a real size instead of
+  // initializing the WebGL pipeline against an empty canvas.
+  if (!el || renderer || initializing || !el.clientWidth || !el.clientHeight)
+    return;
+  initializing = true;
 
-  const src = resolveAssetUrl(props.src);
-  const obj = await fetch(src).then((response) => response.text());
-  const dir = src.slice(0, src.lastIndexOf("/") + 1);
-  const mtlName = obj.match(/^mtllib\s+(.+)$/m)?.[1]?.trim();
-  const mtl = mtlName
-    ? await fetch(dir + mtlName).then((response) => response.text())
-    : "";
-
-  const { materials, diffuseMap } = parseMtl(mtl);
-  const model = buildModel(obj, materials);
-  const mapUrl = props.diffuse
-    ? resolveAssetUrl(props.diffuse)
-    : diffuseMap
-      ? dir + diffuseMap
+  try {
+    const src = resolveAssetUrl(props.src);
+    const obj = await fetch(src).then((response) => response.text());
+    const dir = src.slice(0, src.lastIndexOf("/") + 1);
+    const mtlName = obj.match(/^mtllib\s+(.+)$/m)?.[1]?.trim();
+    const mtl = mtlName
+      ? await fetch(dir + mtlName).then((response) => response.text())
       : "";
-  const diffuse = mapUrl
-    ? await loadTexture(mapUrl, { colorSpace: "srgb" })
-    : null;
-  if (!el.isConnected) return;
 
-  renderer = glCanvas({
-    canvas: el,
-    dpr: Math.min(window.devicePixelRatio || 1, 2),
-    renderMode: "continuous",
-    immediate: false,
-    vertex,
-    fragment,
-    attributes: {
-      aPos: { size: 3, data: new Float32Array(model.positions) },
-      aNormal: { size: 3, data: new Float32Array(model.normals) },
-      aColor: { size: 3, data: new Float32Array(model.colors) },
-      aUV: { size: 2, data: new Float32Array(model.uvs) },
-    },
-    uniforms: {
-      uAngle: ({ time }) => START_ANGLE + time * SPEED,
-      uMode: { lit: 0, matcap: 1 }[mode],
-      uViewRotation: VIEW_ROTATION,
-      uDiffuse: diffuse ?? WHITE,
-      uHasDiffuse: diffuse ? 1 : 0,
-      uViewProj: ({ canvasResolution }) =>
-        viewProjection(canvasResolution[0] / canvasResolution[1]),
-    },
-    depthTest: true,
-    drawMode: "TRIANGLES",
-    webglAttributes: {
-      alpha: true,
-      antialias: true,
-      premultipliedAlpha: true,
-    },
-    postEffects: [
-      mode === "lit"
-        ? acesToneMapping({ exposure: 1.15 })
-        : linearToneMapping(),
-    ],
-  });
+    const { materials, diffuseMap } = parseMtl(mtl);
+    const model = buildModel(obj, materials);
+    const mapUrl = props.diffuse
+      ? resolveAssetUrl(props.diffuse)
+      : diffuseMap
+        ? dir + diffuseMap
+        : "";
+    const diffuse = mapUrl
+      ? await loadTexture(mapUrl, { colorSpace: "srgb" })
+      : null;
+    const formEl = props.form ? el.querySelector<HTMLFormElement>("form") : null;
+    if (!el.isConnected || !el.clientWidth || !el.clientHeight) return;
+    const texture = formEl ? { src: formEl, generateMipmaps: false } : diffuse;
 
-  renderer.gl.clearColor(0, 0, 0, 0);
-  renderer.render();
-  if (active.value) renderer.play();
+    renderer = glCanvas({
+      canvas: el,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      renderMode: "continuous",
+      immediate: false,
+      vertex,
+      fragment,
+      attributes: {
+        aPos: { size: 3, data: new Float32Array(model.positions) },
+        aNormal: { size: 3, data: new Float32Array(model.normals) },
+        aColor: { size: 3, data: new Float32Array(model.colors) },
+        aUV: { size: 2, data: new Float32Array(model.uvs) },
+      },
+      uniforms: {
+        uAngle: ({ time }) => START_ANGLE + (mode === "lit" ? time * SPEED : 0),
+        uMode: { lit: 0, matcap: 1 }[mode],
+        uViewRotation: VIEW_ROTATION,
+        uDiffuse: texture ?? WHITE,
+        uHasDiffuse: texture ? 1 : 0,
+        uViewProj: ({ canvasResolution }) =>
+          viewProjection(canvasResolution[0] / canvasResolution[1]),
+      },
+      depthTest: true,
+      drawMode: "TRIANGLES",
+      webglAttributes: {
+        alpha: true,
+        antialias: true,
+        premultipliedAlpha: true,
+      },
+      postEffects: [
+        mode === "lit"
+          ? acesToneMapping({ exposure: 1.15 })
+          : linearToneMapping(),
+      ],
+    });
+
+    renderer.gl.clearColor(0, 0, 0, 0);
+    // The shadow is part of the canvas background: only reveal it once the
+    // first frame (model + texture) has actually been composited.
+    renderer.onAfterRender(() => {
+      if (active.value) ready.value = true;
+    });
+    renderer.render();
+    if (formEl) document.fonts.ready.then(() => el.requestPaint?.());
+    if (active.value) renderer.play();
+  } finally {
+    initializing = false;
+  }
 }
 
-onMounted(init);
+onMounted(() => {
+  const el = canvas.value;
+  if (!el) return;
+
+  observer = new ResizeObserver(() => {
+    if (!el.clientWidth || !el.clientHeight) return;
+    if (!renderer) return init();
+    renderer.setSize({
+      width: Math.round(el.clientWidth * renderer.dpr),
+      height: Math.round(el.clientHeight * renderer.dpr),
+    });
+  });
+  observer.observe(el);
+  init();
+});
 
 onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
   renderer?.dispose();
   renderer = null;
 });
@@ -315,15 +363,25 @@ onBeforeUnmount(() => {
   <canvas
     ref="canvas"
     class="model-canvas"
+    :class="{ 'is-ready': ready }"
     role="img"
     :aria-label="label"
-  />
+    :content="form ? 'drawable' : undefined"
+  >
+    <FormCard v-if="form" drawable />
+  </canvas>
 </template>
 
 <style scoped>
 .model-canvas {
-  display: block;
+  margin-inline: auto;
   width: min(1100px, 100%);
-  aspect-ratio: 16 / 9;
+  /* Keep a stable height: the bitmap drops to 0×0 while the slide is hidden,
+     and without this the canvas would keep an intrinsic height of 0. */
+  aspect-ratio: 2 / 1;
+}
+
+.model-canvas.is-ready {
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.2) 30%, rgb(0 0 0 / 0.05) 50%, transparent 70%) 49% 97% / 62% 14% no-repeat;
 }
 </style>

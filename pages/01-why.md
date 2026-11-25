@@ -299,6 +299,7 @@ layout: vs
 title: Graphismes
 subtitle: "Canvas WebGL : explosion"
 side: canvas
+disabled: true
 ---
 
 <CubesRadiance />

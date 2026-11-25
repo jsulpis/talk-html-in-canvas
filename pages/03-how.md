@@ -321,3 +321,107 @@ canvas.requestPaint();
 ````
 
 </CanvasDemo>
+
+
+
+---
+layout: default
+title: "HTML-in-Canvas 3/3"
+---
+
+<Form3DRay :updateGeometry="false" />
+
+---
+layout: default
+clicks: 3
+title: "HTML-in-Canvas 3/3 : géométrie"
+---
+
+<div class="geom-grid">
+
+<ApiGrid>
+
+
+<template #canvas-2d>
+
+```js
+// The draw call carries the geometry: nothing else to do.
+ctx.drawElementImage(form, x, y, width, height);
+```
+
+</template>
+
+<template #webgl>
+
+```js
+const mvpMatrix = new DOMMatrix()
+  .translate(...)
+  .rotate(...)
+  .scale(...)
+  .multiply(...);
+
+canvas.updateElementGeometry(form, { canvasTransform: mvpMatrix });
+```
+
+</template>
+
+<template #webgpu>
+
+```js
+// Idem WebGL
+```
+
+</template>
+
+</ApiGrid>
+
+</div>
+
+<style>
+.geom-grid :deep(.code-panel) {
+  --slidev-code-font-size: 1.8rem;
+}
+</style>
+
+
+---
+layout: default
+title: "HTML-in-Canvas 3/3 : géométrie"
+---
+
+<CodePanel>
+
+```js
+canvas.addEventListener("paint", () => {
+  // 1. calculer la matrice de transformation
+  
+  // 2. dessiner avec Canvas 2D / WebGL / WebGPU
+
+  // 3. si besoin : mettre à jour la géométrie de l'élément
+});
+```
+
+</CodePanel>
+
+
+---
+layout: default
+title: "HTML-in-Canvas 3/3 : géométrie"
+---
+
+<Form3DRay />
+
+---
+layout: default
+title: "Le Grand Test"
+---
+
+<FormDecomposition src="/duck.obj" />
+
+
+---
+layout: default
+title: "Le Grand Test"
+---
+
+<ModelTurntable src="/duck.obj" form />

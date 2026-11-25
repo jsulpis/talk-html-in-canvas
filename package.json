@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.153",
-    "@radiancejs/gl": "0.12.3",
+    "@radiancejs/gl": "0.12.4",
     "@slidev/cli": "53.0.0",
     "@slidev/theme-default": "latest",
     "@slidev/theme-seriph": "latest",
