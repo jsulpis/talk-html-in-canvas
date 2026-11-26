@@ -373,19 +373,40 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <canvas ref="canvas" content="drawable" class="form-3d-ray">
-    <FormCard drawable />
-  </canvas>
+  <div class="frame">
+    <canvas ref="canvas" content="drawable" class="form-3d-ray">
+      <FormCard drawable />
+    </canvas>
+  </div>
 </template>
 
 <style scoped>
-/* Full-slide rendering, with room for the shadow beyond the box. */
-.form-3d-ray {
+/* Resizable frame: the canvas fills it and the form is a slice of the canvas
+   width, so dragging the grip changes the form width and the card follows.
+   50% of 1300px gives the original 650px form, with room for the shadow. */
+.frame {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  width: min(1300px, 88%);
+  min-width: 520px;
+  max-width: 1600px;
+  height: 92%;
+  overflow: hidden;
+  resize: horizontal;
+  translate: -50% -50%;
+}
+
+.form-3d-ray {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
+}
+
+/* The card follows the canvas width through the form aspect. */
+.frame :deep(form) {
+  width: 50%;
+  min-width: 340px;
 }
 </style>
