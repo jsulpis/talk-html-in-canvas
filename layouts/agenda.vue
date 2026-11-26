@@ -2,7 +2,7 @@
   <Slide class="agenda">
     <main
       class="agenda-list"
-      :style="{ transform: `translateY(${(1 - Number($frontmatter.active)) * 141}px)` }"
+      :style="{ transform: `translateY(${(1 - Number($frontmatter.active)) * 112}px)` }"
     >
       <div
         v-for="(item, index) in $frontmatter.items.slice(0, $frontmatter.active)"
@@ -32,9 +32,9 @@
 .agenda-item {
   display: flex;
   align-items: center;
-  min-height: 141px;
+  min-height: 112px;
   gap: 32px;
-  padding: 38px 0;
+  padding: 28px 0;
 }
 
 .agenda-number {
@@ -54,7 +54,7 @@
 }
 
 .agenda-item.is-active {
-  min-height: 172px;
+  min-height: 152px;
 }
 
 .agenda-item.is-active .agenda-number {

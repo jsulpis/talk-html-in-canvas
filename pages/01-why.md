@@ -103,44 +103,48 @@ side: canvas
 class: budget-demo
 tree:
   - role: table
-    label: '« Budget 2026 : 60 000 € », 6 lignes'
+    label: '« Budget 2026 », 6 lignes'
   - role: row
-    label: '« Poste » · « Montant »'
+    label: '« Poste » · « Part »'
     level: 1
   - role: row
-    label: '« Lieu » · 18 000 €'
+    label: '« Repas » · 40%'
     level: 1
   - role: row
-    label: '« Restauration » · 15 000 €'
+    label: '« Lieu » · 20%'
     level: 1
   - role: row
-    label: '« Intervenants » · 12 000 €'
+    label: '« Speakers » · 15%'
     level: 1
   - role: row
-    label: '« Matériel » · 9 000 €'
+    label: '« Com’ » · 15%'
     level: 1
   - role: row
-    label: '« Communication » · 6 000 €'
+    label: '« Reste » · 10%'
     level: 1
 ---
 
-<BudgetCanvas class="canvas-donut" />
+<BudgetPie />
 
 ::right::
 
 <SemanticsPanel class="budget-a11y" :tree="$frontmatter.tree">
 
-```html {|1|3-11}
+```html
 <canvas aria-hidden="true"></canvas>
 
 <table class="sr-only">
-  <caption>Budget 2026 : 60 000 €</caption>
-  <tr><th>Poste</th><th>Montant</th></tr>
-  <tr><th>Lieu</th><td>18 000 €</td></tr>
-  <tr><th>Restauration</th><td>15 000 €</td></tr>
-  <tr><th>Intervenants</th><td>12 000 €</td></tr>
-  <tr><th>Matériel</th><td>9 000 €</td></tr>
-  <tr><th>Communication</th><td>6 000 €</td></tr>
+  <caption>Budget 2026</caption>
+  <thead>
+    <tr><th>Poste</th><th>Part</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>Repas</th><td>40%</td></tr>
+    <tr><th>Lieu</th><td>20%</td></tr>
+    <tr><th>Speakers</th><td>15%</td></tr>
+    <tr><th>Com’</th><td>15%</td></tr>
+    <tr><th>Reste</th><td>10%</td></tr>
+  </tbody>
 </table>
 ```
 

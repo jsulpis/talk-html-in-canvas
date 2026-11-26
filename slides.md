@@ -10,6 +10,7 @@ canvasWidth: 1920
 aspectRatio: 16/9
 colorSchema: light
 transition: fade
+selectable: true
 magicMoveDuration: 300
 drawings:
   persist: false
@@ -26,4 +27,8 @@ src: ./pages/02-what.md
 
 ---
 src: ./pages/03-how.md
+---
+
+---
+src: ./pages/04-applications.md
 ---
