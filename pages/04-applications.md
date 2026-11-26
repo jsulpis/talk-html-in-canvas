@@ -35,3 +35,29 @@ subtitle: "Canvas 2D"
 
 </HtmlBudgetPie>
 
+
+---
+layout: default
+title: "HTML as a Texture"
+subtitle: WebGL
+---
+
+<BrickDecomposition name="/red_brick_03" res="1k" />
+
+
+---
+layout: default
+title: "HTML as a Texture"
+subtitle: WebGL
+---
+
+<StoneEngraving name="/gravel_concrete" />
+
+
+---
+layout: default
+title: "HTML as a Texture"
+subtitle: WebGL
+---
+
+<SquaresTitle />
