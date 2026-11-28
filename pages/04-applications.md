@@ -38,6 +38,24 @@ subtitle: "Canvas 2D"
 
 ---
 layout: default
+title: "Dupliquer le DOM"
+subtitle: Canvas 2D
+---
+
+<TextRibbon />
+
+
+---
+layout: default
+title: "Dupliquer le DOM"
+subtitle: Canvas 2D
+---
+
+<MagnifierText />
+
+
+---
+layout: default
 title: "HTML as a Texture"
 subtitle: WebGL
 ---
