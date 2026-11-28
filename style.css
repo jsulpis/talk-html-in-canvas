@@ -20,6 +20,7 @@
   --text-secondary: #2f4a75;
   --text-muted: #5c7392;
   --text-faint: #aabed7;
+  --error: #c0392b;
 }
 
 * {

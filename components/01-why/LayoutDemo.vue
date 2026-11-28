@@ -1,69 +1,74 @@
 <script setup lang="ts">
-import { resolveAssetUrl } from "@slidev/client";
+import { ref, useId } from "vue";
 
-const shot = resolveAssetUrl("/petit-cauldron.eidoux.dev.jpg");
+const uid = useId();
+const errorId = `${uid}-error`;
+const titleId = useId();
+
+const pseudo = ref("");
+const error = ref("");
+const inputEl = ref<HTMLInputElement>();
+
+// Remove and re-add around a reflow, or the shake only plays once.
+function shake() {
+  const el = inputEl.value;
+  if (!el) return;
+  el.classList.remove("is-shaking");
+  void el.offsetWidth;
+  el.classList.add("is-shaking");
+}
+
+function submit() {
+  if (pseudo.value.trim() !== "") {
+    error.value = "";
+    return;
+  }
+
+  error.value = "Il te faut un pseudo pour continuer.";
+  shake();
+  inputEl.value?.select();
+}
 </script>
 
 <template>
-  <div
-    class="layout-demo"
-    role="group"
-    aria-label="Carte projet redimensionnable"
-  >
-    <article class="project-card">
-      <figure class="project-media">
-        <img
-          :src="shot"
-          alt="Capture d’écran du jeu Petit Cauldron"
-        />
-        <figcaption>Jeu web</figcaption>
-      </figure>
-
-      <div class="project-body">
-        <p class="project-kicker">Projet personnel</p>
-        <h3 class="project-title">Petit Cauldron</h3>
-        <p class="project-desc">
-          Mélangez des ingrédients, laissez la magie opérer — un petit jeu de
-          potions en pixel art propulsé par Three.js.
-        </p>
-
-        <ul class="project-tags">
-          <li>Three.js</li>
-          <li>WebGL</li>
-          <li>Vite</li>
-        </ul>
-
-        <div class="project-author">
-          <span class="project-avatar" aria-hidden="true">EI</span>
-          <span>Etienne Idoux</span>
-        </div>
-      </div>
-
-      <aside class="project-aside">
-        <dl class="project-meta">
-          <div><dt>Année</dt><dd>2025</dd></div>
-          <div><dt>Rôle</dt><dd>Solo</dd></div>
-          <div><dt>Durée</dt><dd>2 mois</dd></div>
-        </dl>
-        <a
-          class="project-link"
-          href="https://petit-cauldron.eidoux.dev/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Voir le projet <span aria-hidden="true">↗</span>
-        </a>
-      </aside>
-    </article>
+  <div class="layout-demo">
+    <form
+      class="start-card"
+      autocomplete="off"
+      novalidate
+      :aria-labelledby="titleId"
+      @submit.prevent="submit"
+    >
+      <h3 :id="titleId">Nouvelle partie</h3>
+      <p>Entrez votre pseudo pour commencer la partie.</p>
+      <label for="pseudo">Pseudo</label>
+      <input
+        id="pseudo"
+        ref="inputEl"
+        v-model="pseudo"
+        name="pseudo"
+        @input="error = ''"
+        type="text"
+        maxlength="16"
+        required
+        :aria-describedby="errorId"
+        :aria-invalid="error !== ''"
+      />
+      <button type="submit">Jouer</button>
+      <p :id="errorId" v-if="error" class="field-error" role="status" aria-live="polite">
+        <lucide-octagon-alert aria-hidden="true" />
+        {{ error }}
+      </p>
+    </form>
   </div>
 </template>
 
 <style scoped>
 /* Native CSS resize: the wrapper is the container, the card queries it. */
 .layout-demo {
-  width: min(850px, 100%);
-  min-width: 380px;
-  max-width: 1020px;
+  width: min(720px, 100%);
+  min-width: 500px;
+  max-width: 1080px;
   overflow: hidden;
   resize: horizontal;
   container-type: inline-size;
@@ -71,213 +76,183 @@ const shot = resolveAssetUrl("/petit-cauldron.eidoux.dev.jpg");
   box-shadow: 0 30px 80px #1e355226;
 }
 
-.project-card {
+.start-card {
+  --pad: 40px;
   display: grid;
-  grid-template-areas:
-    "media"
-    "body"
-    "aside";
   grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: var(--pad);
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
 }
 
-.project-media {
-  position: relative;
-  grid-area: media;
-  margin: 0;
-  overflow: hidden;
-}
-
-.project-media img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.project-media figcaption {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  padding: 4px 10px;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: #101b2dcc;
-  border-radius: 4px;
-}
-
-.project-body {
-  display: flex;
-  flex-direction: column;
-  grid-area: body;
-  gap: 12px;
-  padding: clamp(20px, 3.4cqi, 32px);
-  padding-bottom: 18px;
-}
-
-.project-kicker {
-  margin: 0;
-  color: var(--accent-bright);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.project-title {
+h3 {
   margin: 0;
   color: var(--text);
-  font-size: 2.25rem;
+  font-size: 2.7rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
-.project-desc {
-  margin: 0;
+p {
+  margin: -4px 0 0;
   color: var(--text-muted);
-  font-size: 1.1rem;
-  line-height: 1.45;
+  font-size: 1.45rem;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
-.project-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.project-tags li {
-  padding: 4px 10px;
+label {
+  margin-top: 12px;
   color: var(--text-secondary);
-  font: 0.85rem "JetBrains Mono", monospace;
-  background: #e8f0fa;
-  border-radius: 4px;
-}
-
-.project-author {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.project-avatar {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  background: var(--accent);
-  border-radius: 50%;
-  place-items: center;
-}
-
-.project-aside {
-  display: flex;
-  flex-wrap: wrap;
-  grid-area: aside;
-  gap: 20px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px clamp(20px, 3.4cqi, 32px) clamp(20px, 3.4cqi, 32px);
-  border-top: 1px solid var(--line);
-}
-
-.project-meta {
-  display: flex;
-  gap: 24px;
-  margin: 0;
-}
-
-.project-meta div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.project-meta dt {
-  color: var(--text-faint);
-  font-size: 0.7rem;
+  font-size: 1.8rem;
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  /* line-height: 1; */
 }
 
-.project-meta dd {
-  margin: 0;
+input {
+  min-width: 0;
+  padding: 16px 20px;
   color: var(--text);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font: inherit;
+  font-size: 1.8rem;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
 }
 
-.project-link {
-  padding: 10px 16px;
+input:hover {
+  background: var(--bg-deep);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.field-error {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--error);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.field-error svg {
+  flex: none;
+}
+
+input.is-shaking {
+  animation: form-shake 400ms;
+}
+
+@keyframes form-shake {
+  20% {
+    transform: translateX(-6px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input:user-invalid:focus-visible {
+  outline-color: var(--error);
+}
+
+button {
+  padding: 16px 30px;
   color: #fff;
-  font-size: 0.95rem;
+  font: inherit;
+  font-size: 1.8rem;
   font-weight: 600;
-  white-space: nowrap;
   background: var(--accent);
-  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
   transition: background 150ms ease;
 }
 
-.project-link:hover {
-  background: var(--accent-bright);
+button:hover {
+  background: color-mix(in srgb, var(--accent), black 20%);
 }
 
-/* Medium: media on the left, body and aside on the right. */
-@container demo (min-width: 640px) {
-  .project-card {
-    grid-template-areas:
-      "media body"
-      "media aside";
-    grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.5fr);
+button:active {
+  background: color-mix(in srgb, var(--accent), black 40%);
+}
+
+/* Medium: input and button share one row. */
+@container demo (min-width: 650px) {
+  .start-card {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .project-media {
-    min-height: 220px;
-  }
-
-  .project-media img {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    aspect-ratio: auto;
+  h3,
+  p,
+  label {
+    grid-column: 1 / -1;
   }
 }
 
-/* Wide: three columns, the aside becomes a sidebar. */
-@container demo (min-width: 920px) {
-  .project-card {
-    grid-template-areas: "media body aside";
-    grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.5fr) 200px;
+/* Wide: two panels, title and description on a tinted side. */
+@container demo (min-width: 850px) {
+  .start-card {
+    --split: calc(50%);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr);
+    column-gap: calc(var(--pad) * 2);
+    row-gap: 8px;
+    background: linear-gradient(
+      90deg,
+      var(--bg) calc(var(--split) - 1px),
+      var(--line) 0 var(--split),
+      var(--surface) 0
+    );
   }
 
-  .project-aside {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    padding: clamp(20px, 3.4cqi, 32px);
-    border-top: 0;
-    border-left: 1px solid var(--line);
+  h3 {
+    grid-area: 1 / 1;
   }
 
-  .project-meta {
-    flex-direction: column;
-    gap: 16px;
+  p:not(.field-error) {
+    grid-area: 2 / 1 / span 2;
+    margin-top: 8px;
   }
 
-  .project-link {
-    text-align: center;
+  label {
+    grid-area: 1 / 2;
+    align-self: end;
+    margin-top: 0;
+  }
+
+  input {
+    grid-area: 2 / 2;
+  }
+
+  button {
+    grid-area: 3 / 2;
+    padding-block: 18px;
+    margin-top: 16px;
+  }
+
+  .field-error {
+    grid-area: 4 / 2;
   }
 }
 </style>

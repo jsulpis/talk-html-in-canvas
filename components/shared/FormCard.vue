@@ -93,7 +93,6 @@ async function restart() {
 
 <style scoped>
 form {
-  --error: #c0392b;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: stretch;
