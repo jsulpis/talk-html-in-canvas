@@ -265,6 +265,11 @@ onSlideEnter(async () => {
   justify-content: normal;
 }
 
+/* The form snippet has one long line; keep it inside the half-width panel. */
+.vs-body--columns.form-code :deep(.code-panel) {
+  --slidev-code-font-size: 1.5rem;
+}
+
 .vs-body--columns.budget-demo {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
 }
@@ -299,53 +304,6 @@ onSlideEnter(async () => {
 
 .vs-body :deep(.vs-lead.slidev-vclick-prior) {
   translate: 0 0;
-}
-
-.vs-content :deep(.semantic-card) {
-  padding: 48px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 30px 80px #1e355226;
-}
-
-.vs-content :deep(.semantic-card h2) {
-  margin: 0 0 32px;
-  color: var(--text);
-  font-size: 2.75rem;
-  font-weight: 600;
-}
-
-.vs-content :deep(.semantic-card form) {
-  display: flex;
-  flex-direction: column;
-}
-
-.vs-content :deep(.semantic-card label) {
-  color: var(--text-secondary);
-  font-size: 1.75rem;
-}
-
-.vs-content :deep(.semantic-card input) {
-  padding: 16px 18px;
-  color: var(--text);
-  font: inherit;
-  font-size: 1.5rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.vs-content :deep(.semantic-card button) {
-  margin-top: 1rem;
-  padding: 16px 24px;
-  color: #fff;
-  font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
-  background: var(--accent);
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
 }
 
 .vs-content :deep(.text-demo) {

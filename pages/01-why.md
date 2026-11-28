@@ -20,47 +20,36 @@ items:
 layout: vs
 title: Sémantique
 side: html
+class: form-code
 tree:
-  - role: main
-    label: landmark
-  - role: heading
-    label: '« Bienvenue », niveau 2'
-    level: 1
   - role: form
     label: formulaire
+  - role: heading
+    label: '« Ici, on entre sur invitation. », niveau 2'
     level: 1
   - role: textbox
-    label: '« Votre nom »'
-    level: 2
+    label: '« Taper le mot magique »'
+    level: 1
   - role: button
-    label: '« Participer »'
-    level: 2
+    label: '« Entrer »'
+    level: 1
 ---
 
-<main v-click class="semantic-card vs-lead">
-  <h2>Bienvenue</h2>
-  <form>
-    <label for="name">Votre nom</label>
-    <input id="name" type="text" autocomplete="name">
-    <button type="button">Participer</button>
-  </form>
-</main>
+<div v-click class="vs-lead">
+  <FormCard />
+</div>
 
 ::right::
 
 <SemanticsPanel code-click :tree="$frontmatter.tree">
 
 ```html
-<main class="card">
-  <h2>Bienvenue</h2>
-
-  <form>
-    <label for="name">Votre nom</label>
-    <input id="name" type="text">
-
-    <button>Participer</button>
-  </form>
-</main>
+<form>
+  <h2>Ici, on entre sur invitation.</h2>
+  <label for="word">Taper le mot magique</label>
+  <input id="word" type="text" />
+  <button type="submit">Entrer</button>
+</form>
 ```
 
 </SemanticsPanel>
