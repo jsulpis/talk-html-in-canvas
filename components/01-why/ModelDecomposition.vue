@@ -2,6 +2,10 @@
 import ModelTurntable from "../shared/ModelTurntable.vue";
 import { resolveAssetUrl } from "@slidev/client";
 
+// The matcap shot is static, so the panel shows a screenshot instead of running
+// a 3D scene. Flip this to true to get the live turntable back.
+const live = false;
+
 defineProps<{ src: string; albedo: string }>();
 </script>
 
@@ -15,8 +19,13 @@ defineProps<{ src: string; albedo: string }>();
     </figure>
     <lucide-plus class="plus"/>
     <figure>
-      <div class="panel">
-        <ModelTurntable :src="src" mode="matcap" />
+      <div class="panel panel--geometry">
+        <ModelTurntable v-if="live" :src="src" mode="matcap" />
+        <img
+          v-else
+          src="/duck-matcap.png"
+          alt="Canard 3D gris, rendu matcap"
+        />
       </div>
       <figcaption>Géométrie</figcaption>
     </figure>
@@ -63,6 +72,18 @@ figure {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
+}
+
+/* Same ground shadow as the live canvas (ModelTurntable's .is-ready). */
+.panel--geometry {
+  background: radial-gradient(
+      ellipse at center,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.2) 30%,
+      rgb(0 0 0 / 0.05) 50%,
+      transparent 70%
+    )
+    49% 97% / 62% 14% no-repeat;
 }
 
 figcaption {

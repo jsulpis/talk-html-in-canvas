@@ -2,6 +2,10 @@
 import ModelTurntable from "../shared/ModelTurntable.vue";
 import FormCard from "../shared/FormCard.vue";
 
+// The matcap shot is static, so the panel shows a screenshot instead of running
+// a 3D scene. Flip this to true to get the live turntable back.
+const live = false;
+
 defineProps<{ src: string }>();
 </script>
 
@@ -16,7 +20,12 @@ defineProps<{ src: string }>();
     <lucide-plus class="operator"/>
     <figure>
       <div class="panel panel--model">
-        <ModelTurntable :src="src" mode="matcap" />
+        <ModelTurntable v-if="live" :src="src" mode="matcap" />
+        <img
+          v-else
+          src="/duck-matcap.png"
+          alt="Canard 3D gris, rendu matcap"
+        />
       </div>
       <figcaption>Géométrie</figcaption>
     </figure>
@@ -67,6 +76,21 @@ figure {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
+}
+
+.panel--model img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Same ground shadow as the live canvas (ModelTurntable's .is-ready). */
+  background: radial-gradient(
+      ellipse at center,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 0.2) 30%,
+      rgb(0 0 0 / 0.05) 50%,
+      transparent 70%
+    )
+    49% 97% / 62% 14% no-repeat;
 }
 
 figcaption {

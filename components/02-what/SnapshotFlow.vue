@@ -101,11 +101,11 @@ onUnmounted(() => clearTimeout(timer));
       <!-- Stacked faces: swapping them with v-if mid-transition left ghost
            icons in some browsers, a cross-fade doesn't. -->
       <div class="flow-face" :class="{ 'is-active': !showTexture }">
-        <figcaption class="flow-label">Snapshot</figcaption>
+        <span class="flow-label">Snapshot</span>
         <lucide-camera class="flow-icon" />
       </div>
       <div class="flow-face" :class="{ 'is-active': showTexture }">
-        <figcaption class="flow-label">Texture</figcaption>
+        <span class="flow-label">Texture</span>
         <lucide-image class="flow-icon" />
       </div>
     </figure>
