@@ -1,5 +1,6 @@
 import { defineAppSetup } from "@slidev/types";
 import events from "./events";
+import { patchContextMenu } from "./contextMenuPatch";
 import { preventToggleFullscreen } from "./fullscreenPatch";
 
 const empty = {};
@@ -15,4 +16,5 @@ export default defineAppSetup(({ app }) => {
   app.config.globalProperties.$brand = isProd ? empty : scalewayBrand;
 
   preventToggleFullscreen();
+  patchContextMenu();
 });

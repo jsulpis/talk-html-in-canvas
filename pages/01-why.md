@@ -75,13 +75,7 @@ tree:
 ---
 
 <div v-click class="vs-lead">
-  <div class="canvas-frame canvas-hero">
-    <svg class="canvas-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="8" y="10" width="48" height="44" rx="3" />
-      <circle cx="23" cy="24" r="5" />
-      <path d="M12 47l13-14 10 10 7-7 10 11" />
-    </svg>
-  </div>
+  <CanvasImage />
 </div>
 
 ::right::
@@ -192,13 +186,7 @@ title: Interactions
 side: canvas
 ---
 
-<div class="canvas-frame canvas-hero canvas-solo">
-  <svg class="canvas-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="8" y="10" width="48" height="44" rx="3" />
-    <circle cx="23" cy="24" r="5" />
-    <path d="M12 47l13-14 10 10 7-7 10 11" />
-  </svg>
-</div>
+<CanvasImage class="canvas-solo" />
 
 ---
 layout: vs
