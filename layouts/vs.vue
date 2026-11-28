@@ -424,12 +424,6 @@ onSlideEnter(async () => {
   box-shadow: 0 30px 80px #1e355226;
 }
 
-.vs-content :deep(.canvas-icon) {
-  position: relative;
-  width: 210px;
-  height: 210px;
-}
-
 .vs-content :deep(.canvas-hero) {
   view-transition-name: canvas-hero;
 }

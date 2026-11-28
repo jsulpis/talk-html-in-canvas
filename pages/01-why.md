@@ -1,4 +1,12 @@
 ---
+layout: vs
+divider: true
+---
+
+<HtmlInCanvasIntro />
+
+
+---
 layout: agenda
 active: 1
 items:
@@ -7,13 +15,6 @@ items:
   - Comment ?
   - Applications
 ---
-
----
-layout: vs
-divider: true
----
-
-<div class="vs-title">HTML <span class="vs-weak">vs</span> Canvas</div>
 
 ---
 layout: vs
