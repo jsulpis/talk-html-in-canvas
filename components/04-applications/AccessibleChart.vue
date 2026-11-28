@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSlideContext } from "@slidev/client";
 import { onMounted, ref, watch } from "vue";
-import { budgetData } from "./chartData";
+import { budgetData } from "../shared/chartData";
 
 type DrawableContext = CanvasRenderingContext2D & {
   drawElementImage(element: Element, x: number, y: number, w?: number, h?: number): unknown;

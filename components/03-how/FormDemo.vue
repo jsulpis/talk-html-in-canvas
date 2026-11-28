@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useSlideContext } from "@slidev/client";
 
-import CodePanel from "./CodePanel.vue";
-import FormCard from "./FormCard.vue";
+import CodePanel from "../shared/CodePanel.vue";
+import FormCard from "../shared/FormCard.vue";
 
 const { $clicks } = useSlideContext();
 </script>

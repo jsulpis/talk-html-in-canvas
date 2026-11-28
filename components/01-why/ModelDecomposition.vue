@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ModelTurntable from "./ModelTurntable.vue";
+import ModelTurntable from "../shared/ModelTurntable.vue";
 import { resolveAssetUrl } from "@slidev/client";
 
 defineProps<{ src: string; albedo: string }>();

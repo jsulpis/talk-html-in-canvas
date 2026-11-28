@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSlideContext } from "@slidev/client";
 import { onMounted, ref, watch } from "vue";
-import { budgetData as data } from "./chartData";
+import { budgetData as data } from "../shared/chartData";
 
 // Same chart as AccessibleChart, drawn with the plain Canvas 2D API: the
 // accessibility comes from the visually hidden table next to the canvas.

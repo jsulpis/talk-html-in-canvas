@@ -2,7 +2,7 @@
 import { useSlideContext } from "@slidev/client";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
-import FormCard from "./FormCard.vue";
+import FormCard from "../shared/FormCard.vue";
 
 type DrawableContext = CanvasRenderingContext2D & {
   drawElementImage(element: Element, x: number, y: number, w: number, h: number): void;

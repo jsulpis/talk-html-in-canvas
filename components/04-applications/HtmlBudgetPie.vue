@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AccessibleChart from "./AccessibleChart.vue";
-import CodePanel from "./CodePanel.vue";
+import CodePanel from "../shared/CodePanel.vue";
 </script>
 
 <template>

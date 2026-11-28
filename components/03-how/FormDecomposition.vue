@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ModelTurntable from "./ModelTurntable.vue";
-import FormCard from "./FormCard.vue";
+import ModelTurntable from "../shared/ModelTurntable.vue";
+import FormCard from "../shared/FormCard.vue";
 
 defineProps<{ src: string }>();
 </script>

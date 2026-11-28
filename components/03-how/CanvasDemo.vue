@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CodePanel from "./CodePanel.vue";
+import CodePanel from "../shared/CodePanel.vue";
 import FormCanvas from "./FormCanvas.vue";
 
 withDefaults(

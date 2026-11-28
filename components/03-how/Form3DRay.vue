@@ -5,7 +5,7 @@ import { showOverview } from "@slidev/client/state/storage.ts";
 import { glCanvas, updateElementMatrix } from "@radiancejs/gl";
 import { mat4 } from "gl-matrix";
 
-import FormCard from "./FormCard.vue";
+import FormCard from "../shared/FormCard.vue";
 
 // updateGeometry={false}: the card is drawn only, hit testing stays untouched.
 const props = withDefaults(defineProps<{ updateGeometry?: boolean }>(), {
