@@ -32,3 +32,7 @@ src: ./pages/03-how.md
 ---
 src: ./pages/04-applications.md
 ---
+
+---
+src: ./pages/05-the-end.md
+---
