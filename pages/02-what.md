@@ -10,6 +10,8 @@ items:
 
 ---
 layout: default
+title: "HTML-in-Canvas"
+subtitle: "L'idée"
 clicks: 3
 ---
 
@@ -17,18 +19,21 @@ clicks: 3
 
 ---
 layout: default
+title: "HTML-in-Canvas"
 ---
 
 <AsciiText />
 
 ---
 layout: default
+title: "HTML-in-Canvas"
 ---
 
 <CompareTable hic />
 
 ---
 layout: default
+title: "HTML-in-Canvas"
 ---
 
 <StandardsPath />

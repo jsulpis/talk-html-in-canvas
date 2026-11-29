@@ -30,67 +30,40 @@ const steps = [
 </script>
 
 <template>
-  <div class="standards">
-    <header class="standards-head">
-      <h1>Cycle de vie d’un standard HTML</h1>
-    </header>
-
-    <ol class="standards-rail">
-      <li
-        v-for="(step, i) in steps"
-        :key="step.title"
-        class="standards-step"
-      >
-        <span
-          v-if="step.current"
-          v-click="1"
-          class="standards-highlight"
-          aria-hidden="true"
-        />
-        <span class="standards-num">{{ String(i + 1).padStart(2, "0") }}</span>
-        <strong>{{ step.title }}</strong>
-        <span class="standards-actor">{{ step.actor }}</span>
-        <ul class="standards-desc">
-          <li v-for="item in step.desc" :key="item">{{ item }}</li>
-        </ul>
-        <lucide-arrow-right
-          v-if="i < steps.length - 1"
-          class="standards-arrow"
-          aria-hidden="true"
-        />
-        <span v-if="step.current" v-click="1" class="standards-here">
-          HTML-in-Canvas
-        </span>
-      </li>
-    </ol>
-  </div>
+  <ol class="standards-rail">
+    <li v-for="(step, i) in steps" :key="step.title" class="standards-step">
+      <span
+        v-if="step.current"
+        v-click="1"
+        class="standards-highlight"
+        aria-hidden="true"
+      />
+      <span class="standards-num">{{ String(i + 1).padStart(2, "0") }}</span>
+      <strong>{{ step.title }}</strong>
+      <span class="standards-actor">{{ step.actor }}</span>
+      <ul class="standards-desc">
+        <li v-for="item in step.desc" :key="item">{{ item }}</li>
+      </ul>
+      <lucide-arrow-right
+        v-if="i < steps.length - 1"
+        class="standards-arrow"
+        aria-hidden="true"
+      />
+      <span v-if="step.current" v-click="1" class="standards-here">
+        HTML-in-Canvas
+      </span>
+    </li>
+  </ol>
 </template>
 
 <style scoped>
-.standards {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding: 104px 106px 150px;
-}
-
-.standards-head h1 {
-  margin: 0;
-  color: var(--text);
-  font-size: 3.6rem;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
 .standards-rail {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-content: center;
   gap: 40px;
   padding: 0;
-  margin: 5rem 0 0;
+  margin-inline: -3rem;
   list-style: none;
 }
 

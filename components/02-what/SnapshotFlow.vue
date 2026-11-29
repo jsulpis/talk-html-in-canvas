@@ -72,8 +72,8 @@ onUnmounted(() => clearTimeout(timer));
       <div class="flow-note" :class="{ 'is-visible': step === 3 }">
         <lucide-eye class="flow-note-eye" aria-hidden="true" />
         <ul class="flow-note-list">
-          <li>lecteurs d’écran</li>
-          <li>robots</li>
+          <li>lecteurs d’écran,</li>
+          <li>robots,</li>
           <li>...</li>
         </ul>
       </div>
@@ -141,6 +141,7 @@ onUnmounted(() => clearTimeout(timer));
   justify-content: center;
   gap: var(--shape-gap);
   width: 100%;
+  --motion-duration: 800ms;
 }
 
 .flow-step {
@@ -238,11 +239,12 @@ onUnmounted(() => clearTimeout(timer));
    final state. */
 .flow-note {
   position: absolute;
-  bottom: calc(100% + 156px);
-  left: 0;
+  bottom: calc(100% + 130px);
+  left: 50%;
+  translate: -50% 0;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   opacity: 0;
   transition: opacity 200ms linear;
   white-space: nowrap;
@@ -258,7 +260,7 @@ onUnmounted(() => clearTimeout(timer));
 
 .flow-note-list {
   display: flex;
-  flex-direction: column;
+  list-style: none;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -268,24 +270,9 @@ onUnmounted(() => clearTimeout(timer));
   list-style: none;
 }
 
-.flow-note-list li {
-  position: relative;
-  padding-left: 20px;
-}
-
-.flow-note-list li::before {
-  position: absolute;
-  top: 0.58em;
-  left: 0;
-  width: 7px;
-  height: 7px;
-  background: var(--accent-soft);
-  content: "";
-}
-
 .flow-note-arrow {
   position: absolute;
-  bottom: calc(100% + 100px);
+  bottom: calc(100% + 85px);
   left: 50%;
   width: 52px;
   height: 52px;
