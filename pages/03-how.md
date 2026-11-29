@@ -47,7 +47,8 @@ title: "HTML in Canvas"
 </CanvasDemo>
 
 ---
-title: "HTML-in-Canvas 1/3 : attributs"
+title: "HTML-in-Canvas 1/3"
+subtitle: "Attributs"
 ---
 
 <CanvasDemo :paint="false">
@@ -67,7 +68,8 @@ title: "HTML-in-Canvas 1/3 : attributs"
 
 ---
 clicks: 3
-title: "HTML-in-Canvas 2/3 : texture + rendu"
+title: "HTML-in-Canvas 2/3"
+subtitle: "texture + rendu"
 ---
 
 <ApiGrid>
@@ -277,7 +279,8 @@ canvas.updateElementGeometry(form, { canvasTransform: transform });
 </CodeWall>
 
 ---
-title: "HTML-in-Canvas 2/3 : texture + rendu"
+title: "HTML-in-Canvas 2/3"
+subtitle: "Texture + rendu"
 ---
 
 <CanvasDemo>
@@ -293,7 +296,8 @@ const form = canvas.querySelector("form");
 
 
 ---
-title: "HTML-in-Canvas 2/3 : texture + rendu"
+title: "HTML-in-Canvas 2/3"
+subtitle: "Texture + rendu"
 ---
 
 <CanvasDemo listen count>
@@ -334,7 +338,8 @@ title: "HTML-in-Canvas 3/3"
 ---
 layout: default
 clicks: 3
-title: "HTML-in-Canvas 3/3 : géométrie"
+title: "HTML-in-Canvas 3/3"
+subtitle: "Géométrie"
 ---
 
 <div class="geom-grid">
@@ -386,7 +391,8 @@ canvas.updateElementGeometry(form, { canvasTransform: mvpMatrix });
 
 ---
 layout: default
-title: "HTML-in-Canvas 3/3 : géométrie"
+title: "HTML-in-Canvas 3/3"
+subtitle: "Géométrie"
 ---
 
 <CodePanel>
@@ -406,7 +412,8 @@ canvas.addEventListener("paint", () => {
 
 ---
 layout: default
-title: "HTML-in-Canvas 3/3 : géométrie"
+title: "HTML-in-Canvas 3/3"
+subtitle: "Géométrie"
 ---
 
 <Form3DRay />

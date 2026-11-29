@@ -103,7 +103,7 @@ onSlideEnter(async () => {
 
     <main v-else class="vs-content">
       <header class="vs-header">
-        <h1 v-if="title">{{ title }}</h1>
+        <h1 v-if="title" class="title-pixels">{{ title }}</h1>
         <div class="vs-switch" role="group" aria-label="HTML ou Canvas">
           <span ref="thumb" class="vs-switch-thumb" />
           <span
@@ -195,18 +195,21 @@ onSlideEnter(async () => {
 }
 
 .vs-content h1 {
+  position: relative;
+  justify-self: start;
   grid-column: 1;
   margin: 0;
   color: var(--text);
   font-size: 4.5rem;
   font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.1;
   view-transition-name: vs-title;
 }
 
 .vs-subtitle {
   grid-column: 1 / -1;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   color: var(--text-muted);
   font-size: 2.5rem;
   font-weight: 400;
@@ -218,26 +221,28 @@ onSlideEnter(async () => {
   display: flex;
   padding: 6px;
   font-size: 2.5rem;
-  border-radius: 999px;
+  background: #5c73921a;
 }
 
 .vs-switch-thumb {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 5px;
+  bottom: 5px;
   background: var(--surface);
-  border-radius: 0;
-  box-shadow: 0 2px 10px #1e355226;
+  box-shadow:
+    0 1px 2px #1e355224,
+    0 6px 16px #1e355218;
   transform-origin: left center;
 }
 
 .vs-switch-option {
   position: relative;
-  padding: 16px 38px;
+  padding: 16px 32px 16px;
+  text-align: center;
   color: var(--text-muted);
   font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
-  border-radius: 0.5em;
   transition: color var(--motion-duration) var(--motion-ease);
 }
 

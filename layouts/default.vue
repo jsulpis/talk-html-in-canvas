@@ -9,7 +9,7 @@ defineProps<{
     <main class="default-content" :class="{ 'has-subtitle': frontmatter.subtitle }">
       <slot />
     </main>
-    <h1 v-if="frontmatter.title" class="default-title">{{ frontmatter.title }}</h1>
+    <h1 v-if="frontmatter.title" class="default-title title-pixels">{{ frontmatter.title }}</h1>
     <p v-if="frontmatter.subtitle" class="default-subtitle">{{ frontmatter.subtitle }}</p>
     <SlideFooter label="@jsulpis" />
   </Slide>

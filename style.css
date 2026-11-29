@@ -37,6 +37,34 @@
   white-space: pre;
 }
 
+/* Slide titles: 3x3 pixel mark in the left margin. The pixel gradient runs
+   toward the bottom-right. It overflows the title box, so the layout doesn't move. */
+.title-pixels {
+  --a: var(--accent);
+  --s: var(--accent-soft);
+  --f: var(--line);
+}
+
+.title-pixels::before {
+  position: absolute;
+  top: 0.187em;
+  left: -1.05em;
+  width: 0.203em;
+  height: 0.203em;
+  background: var(--f);
+  box-shadow:
+    .263em 0 var(--f),
+    .526em 0 var(--s),
+    0 .263em var(--f),
+    .263em .263em var(--s),
+    .526em .263em var(--a),
+    0 .526em var(--s),
+    .263em .526em var(--a),
+    .526em .526em var(--a);
+  content: "";
+  pointer-events: none;
+}
+
 /* Fade v-click targets instead of the default 0.1s pop. The delay lets a
    moving sibling clear the way first, and is the same on every slide. */
 .slidev-vclick-target.click-fade {
