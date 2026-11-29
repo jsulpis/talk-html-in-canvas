@@ -6,10 +6,18 @@ defineProps<{ label: string }>()
   <footer class="slide-footer">
     <span>{{ label }}</span>
     <nav aria-label="Slide navigation">
-      <button aria-label="Previous slide" @click="$slidev.nav.prev">
+      <button
+        v-if="$slidev.nav.currentPage > 1"
+        aria-label="Previous slide"
+        @click="$slidev.nav.prev"
+      >
         <lucide-arrow-left/>
       </button>
-      <button aria-label="Next slide" @click="$slidev.nav.next">
+      <button
+        v-if="$slidev.nav.currentPage < $slidev.nav.total"
+        aria-label="Next slide"
+        @click="$slidev.nav.next"
+      >
         <lucide-arrow-right/>
       </button>
     </nav>
