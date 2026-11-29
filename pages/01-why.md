@@ -329,11 +329,18 @@ side: canvas
 
 ---
 layout: default
+title: "HTML vs Canvas"
 ---
 
 <CompareTable />
 
+---
+layout: default
+title: "HTML vs Canvas"
+subtitle: "Les solutions actuelles"
+---
 
+<SolutionsPanel />
 ---
 layout: vs
 divider: true
@@ -341,3 +348,4 @@ clicks: 1
 ---
 
 <HtmlInCanvasTitle />
+ 

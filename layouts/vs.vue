@@ -190,7 +190,7 @@ onSlideEnter(async () => {
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   column-gap: 40px;
 }
 
@@ -198,18 +198,19 @@ onSlideEnter(async () => {
   position: relative;
   justify-self: start;
   grid-column: 1;
+  grid-row: 1;
   margin: 0;
   color: var(--text);
-  font-size: 4.5rem;
+  font-size: 3.6rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
   line-height: 1.1;
   view-transition-name: vs-title;
 }
 
 .vs-subtitle {
-  grid-column: 1 / -1;
-  margin: 8px 0 0;
+  grid-column: 1;
+  grid-row: 2;
+  margin: 13px 0 0;
   color: var(--text-muted);
   font-size: 2.5rem;
   font-weight: 400;
@@ -218,6 +219,8 @@ onSlideEnter(async () => {
 .vs-switch {
   position: relative;
   grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
   display: flex;
   padding: 6px;
   font-size: 2.5rem;
