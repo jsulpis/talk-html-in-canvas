@@ -24,10 +24,9 @@ const mode = props.mode ?? "lit";
 const label =
   mode === "matcap"
     ? "Modèle 3D gris, rendu matcap"
-    : "Modèle 3D en rotation, rendu avec Radiance";
+    : "Modèle 3D, rendu avec Radiance";
 
 const canvas = ref<HTMLCanvasElement | null>(null);
-const ready = ref(false);
 let renderer: ReturnType<typeof glCanvas> | null = null;
 let observer: ResizeObserver | null = null;
 let initializing = false;
@@ -37,11 +36,9 @@ const active = computed(
   () => $nav.value.currentSlideNo === $page.value && !showOverview.value,
 );
 watch(active, (on) => {
-  if (!on) return renderer?.pause();
-  // The canvas is blank again after being hidden, so keep the shadow off until
-  // the next frame is rendered.
-  ready.value = false;
-  renderer?.play();
+  if (!on) return;
+  // The canvas is blank again after being hidden, so repaint it.
+  requestAnimationFrame(() => renderer?.render());
 });
 
 // Models are normalized to the same world height so one fixed camera frames
@@ -49,10 +46,18 @@ watch(active, (on) => {
 const TARGET_HEIGHT = 5.43;
 
 const FOV = (20 * Math.PI) / 180;
-const EYE: Vec3 = [0, 0, 20];
 const TARGET: Vec3 = [0, 0.06, 0];
-const SPEED = 0.00032; // radians per millisecond
-const START_ANGLE = 0.7;
+const RADIUS = 20;
+const START_AZIMUTH = -0.7;
+const MAX_ELEVATION = (70 * Math.PI) / 180;
+
+// Orbit camera: azimuth is free, elevation is clamped at 0 so the camera never
+// goes below the x/z plane.
+let azimuth = START_AZIMUTH;
+let elevation = 0;
+let dragPointer: number | null = null;
+let lastX = 0;
+let lastY = 0;
 
 // Textured materials often omit Kd, so the fallback tint must be white.
 const DEFAULT_COLOR: Vec3 = [1, 1, 1];
@@ -63,24 +68,21 @@ const vertex = /* glsl */ `
   in vec3 aNormal;
   in vec3 aColor;
   in vec2 aUV;
+  in float aShadow;
 
   uniform mat4 uViewProj;
-  uniform float uAngle;
 
   out vec3 vNormal;
   out vec3 vColor;
   out vec2 vUv;
+  out float vShadow;
 
   void main() {
-    float c = cos(uAngle);
-    float s = sin(uAngle);
-    vec3 position = vec3(c * aPos.x + s * aPos.z, aPos.y, -s * aPos.x + c * aPos.z);
-    vec3 normal = vec3(c * aNormal.x + s * aNormal.z, aNormal.y, -s * aNormal.x + c * aNormal.z);
-
-    vNormal = normal;
+    vNormal = aNormal;
     vColor = aColor;
     vUv = aUV;
-    gl_Position = uViewProj * vec4(position, 1.0);
+    vShadow = aShadow;
+    gl_Position = uViewProj * vec4(aPos, 1.0);
   }
 `;
 
@@ -88,6 +90,7 @@ const fragment = /* glsl */ `
   in vec3 vNormal;
   in vec3 vColor;
   in vec2 vUv;
+  in float vShadow;
 
   uniform float uMode;
   uniform mat3 uViewRotation;
@@ -119,10 +122,29 @@ const fragment = /* glsl */ `
   }
 
   void main() {
-    vec3 N = normalize(vNormal);
+    // Soft contact shadow drawn as a ground quad. Same soft falloff as the old
+    // CSS radial gradient.
+    if (vShadow > 0.5) {
+      // Same stops as the old CSS gradient (0%, 30%, 50%, 70%), measured to
+      // the farthest corner of the box like background-size did.
+      float d = length(vUv * 2.0 - 1.0) * inversesqrt(2.0);
+      float a = d < 0.3
+        ? mix(1.0, 0.2, d / 0.3)
+        : d < 0.5
+          ? mix(0.2, 0.05, (d - 0.3) / 0.2)
+          : d < 0.7
+            ? mix(0.05, 0.0, (d - 0.5) / 0.2)
+            : 0.0;
+      outColor = vec4(0.0, 0.0, 0.0, a);
+      return;
+    }
+
+    // Lighting is evaluated in view space so the studio setup follows the
+    // camera while it orbits.
+    vec3 N = normalize(uViewRotation * vNormal);
 
     if (uMode > 0.5) {
-      outColor = vec4(matcap(uViewRotation * N), 1.0);
+      outColor = vec4(matcap(N), 1.0);
       return;
     }
 
@@ -219,6 +241,7 @@ function buildModel(text: string, materials: Map<string, Vec3>) {
   const normalData: number[] = [];
   const colors: number[] = [];
   const uvData: number[] = [];
+  const shadowData: number[] = [];
 
   const push = (v: number, t: number, n: number, c: Vec3) => {
     positions.push(
@@ -232,6 +255,7 @@ function buildModel(text: string, materials: Map<string, Vec3>) {
     if (t >= 0) uvData.push(uvs[t * 2], uvs[t * 2 + 1]);
     else uvData.push(0, 0);
     colors.push(...c);
+    shadowData.push(0);
   };
 
   for (const face of faces) {
@@ -242,16 +266,96 @@ function buildModel(text: string, materials: Map<string, Vec3>) {
     }
   }
 
-  return { positions, normals: normalData, colors, uvs: uvData };
+  // Soft contact shadow: a horizontal quad under the model, in the same draw
+  // call so it is carried by the camera like the rest of the scene.
+  const shadowY = -TARGET_HEIGHT / 2 - 0.01;
+  const halfWidth = 5;
+  const halfDepth = 4.5;
+  const quad = [
+    [-halfWidth, -halfDepth, 0, 0],
+    [-halfWidth, halfDepth, 0, 1],
+    [halfWidth, halfDepth, 1, 1],
+    [-halfWidth, -halfDepth, 0, 0],
+    [halfWidth, halfDepth, 1, 1],
+    [halfWidth, -halfDepth, 1, 0],
+  ];
+  for (const [x, z, u, v] of quad) {
+    positions.push(x, shadowY, z);
+    normalData.push(0, 1, 0);
+    colors.push(1, 1, 1);
+    uvData.push(u, v);
+    shadowData.push(1);
+  }
+
+  return {
+    positions,
+    normals: normalData,
+    colors,
+    uvs: uvData,
+    shadow: shadowData,
+  };
 }
 
-// The camera never moves, so the view matrix is computed once.
-const VIEW = mat4.lookAt(mat4.create(), EYE, TARGET, [0, 1, 0]);
-const VIEW_ROTATION = mat3.fromMat4(mat3.create(), VIEW);
+// The camera orbits the model, so the view matrix is rebuilt from the current
+// azimuth/elevation.
+const VIEW = mat4.create();
+const EYE: Vec3 = [0, 0, 0];
+const UP: Vec3 = [0, 1, 0];
+
+function view() {
+  const r = RADIUS * Math.cos(elevation);
+  EYE[0] = TARGET[0] + r * Math.sin(azimuth);
+  EYE[1] = TARGET[1] + RADIUS * Math.sin(elevation);
+  EYE[2] = TARGET[2] + r * Math.cos(azimuth);
+  return mat4.lookAt(VIEW, EYE, TARGET, UP);
+}
+
+function viewRotation() {
+  return mat3.fromMat4(mat3.create(), view());
+}
 
 function viewProjection(aspect: number) {
   const projection = mat4.perspective(mat4.create(), FOV, aspect, 0.1, 100);
-  return mat4.multiply(mat4.create(), projection, VIEW);
+  return mat4.multiply(mat4.create(), projection, view());
+}
+
+function onPointerDown(event: PointerEvent) {
+  if (!renderer || event.button !== 0) return;
+  // Keep form controls (rendered inside the canvas in the HTML-in-canvas demo)
+  // fully usable: only the surrounding area starts a drag.
+  if (
+    (event.target as Element).closest(
+      "input, button, select, textarea, label, a",
+    )
+  )
+    return;
+  dragPointer = event.pointerId;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  canvas.value?.setPointerCapture(event.pointerId);
+}
+
+function onPointerMove(event: PointerEvent) {
+  const el = canvas.value;
+  if (!renderer || !el || event.pointerId !== dragPointer) return;
+  // A pointerup can be missed (e.g. the slide is hidden mid-drag).
+  if (event.buttons === 0) {
+    dragPointer = null;
+    return;
+  }
+  const turn = Math.PI * 2 / el.clientHeight;
+  azimuth -= (event.clientX - lastX) * turn;
+  elevation = Math.min(
+    MAX_ELEVATION,
+    Math.max(0, elevation + (event.clientY - lastY) * turn),
+  );
+  lastX = event.clientX;
+  lastY = event.clientY;
+  renderer.render();
+}
+
+function endDrag(event: PointerEvent) {
+  if (event.pointerId === dragPointer) dragPointer = null;
 }
 
 async function init() {
@@ -288,7 +392,6 @@ async function init() {
     renderer = glCanvas({
       canvas: el,
       dpr: Math.min(window.devicePixelRatio || 1, 2),
-      renderMode: "continuous",
       immediate: false,
       vertex,
       fragment,
@@ -297,17 +400,18 @@ async function init() {
         aNormal: { size: 3, data: new Float32Array(model.normals) },
         aColor: { size: 3, data: new Float32Array(model.colors) },
         aUV: { size: 2, data: new Float32Array(model.uvs) },
+        aShadow: { size: 1, data: new Float32Array(model.shadow) },
       },
       uniforms: {
-        uAngle: ({ time }) => START_ANGLE + (mode === "lit" ? time * SPEED : 0),
         uMode: { lit: 0, matcap: 1 }[mode],
-        uViewRotation: VIEW_ROTATION,
+        uViewRotation: viewRotation,
         uDiffuse: texture ?? WHITE,
         uHasDiffuse: texture ? 1 : 0,
         uViewProj: ({ canvasResolution }) =>
           viewProjection(canvasResolution[0] / canvasResolution[1]),
       },
       depthTest: true,
+      blending: "normal",
       drawMode: "TRIANGLES",
       webglAttributes: {
         alpha: true,
@@ -322,14 +426,8 @@ async function init() {
     });
 
     renderer.gl.clearColor(0, 0, 0, 0);
-    // The shadow is part of the canvas background: only reveal it once the
-    // first frame (model + texture) has actually been composited.
-    renderer.onAfterRender(() => {
-      if (active.value) ready.value = true;
-    });
     renderer.render();
     if (formEl) document.fonts.ready.then(() => el.requestPaint?.());
-    if (active.value) renderer.play();
   } finally {
     initializing = false;
   }
@@ -363,10 +461,13 @@ onBeforeUnmount(() => {
   <canvas
     ref="canvas"
     class="model-canvas"
-    :class="{ 'is-ready': ready }"
     role="img"
     :aria-label="label"
     :content="form ? 'drawable' : undefined"
+    @pointerdown="onPointerDown"
+    @pointermove="onPointerMove"
+    @pointerup="endDrag"
+    @pointercancel="endDrag"
   >
     <FormCard v-if="form" drawable />
   </canvas>
@@ -379,9 +480,10 @@ onBeforeUnmount(() => {
   /* Keep a stable height: the bitmap drops to 0×0 while the slide is hidden,
      and without this the canvas would keep an intrinsic height of 0. */
   aspect-ratio: 2 / 1;
+  cursor: grab;
 }
 
-.model-canvas.is-ready {
-  background: radial-gradient(ellipse at center, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.2) 30%, rgb(0 0 0 / 0.05) 50%, transparent 70%) 49% 97% / 62% 14% no-repeat;
+.model-canvas:active {
+  cursor: grabbing;
 }
 </style>
