@@ -25,13 +25,13 @@ tree:
   - role: form
     label: formulaire
   - role: heading
-    label: '« Ici, on entre sur invitation. », niveau 2'
+    label: '« Nouvelle partie », niveau 2'
     level: 1
   - role: textbox
-    label: '« Taper le mot magique »'
+    label: '« Pseudo »'
     level: 1
   - role: button
-    label: '« Entrer »'
+    label: '« Jouer »'
     level: 1
 ---
 
@@ -45,10 +45,11 @@ tree:
 
 ```html
 <form>
-  <h2>Ici, on entre sur invitation.</h2>
-  <label for="word">Taper le mot magique</label>
-  <input id="word" type="text" />
-  <button type="submit">Entrer</button>
+  <h2>Nouvelle partie</h2>
+  <p>Entrez votre pseudo pour commencer la partie.</p>
+  <label for="pseudo">Pseudo</label>
+  <input id="pseudo" type="text" />
+  <button type="submit">Jouer</button>
 </form>
 ```
 

@@ -22,7 +22,8 @@ const { $clicks } = useSlideContext();
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 56px;
+  width: calc(100% + 40px);
+  margin-left: -40px;
 }
 
 /* The card covers the whole slide until the code shows up, then slides back

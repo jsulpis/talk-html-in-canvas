@@ -1,7 +1,7 @@
 <template>
   <section class="solutions">
     <div class="solutions-col" v-click>
-      <h2>HTML <lucide-arrow-right /> SVG <lucide-arrow-right /> Canvas</h2>
+      <h2>HTML <lucide-arrow-right /> SVG <lucide-arrow-right /> Image <lucide-arrow-right /> Canvas</h2>
       <ul>
         <li>Élément <code>&lt;foreignObject&gt;</code></li>
         <li>Cloner le HTML + inliner les styles</li>

@@ -1,30 +1,14 @@
 <script setup lang="ts">
-import { nextTick, ref, useId } from "vue";
+import { ref, useId } from "vue";
 
 const uid = useId();
-const inputId = `${uid}-word`;
+const inputId = `${uid}-pseudo`;
 const messageId = `${uid}-message`;
 
-const answer = ref("");
+const pseudo = ref("");
 const error = ref("");
-const solved = ref(false);
 
-const formEl = ref<HTMLFormElement>();
 const inputEl = ref<HTMLInputElement>();
-const againEl = ref<HTMLButtonElement>();
-
-// Accent- and article-insensitive ("Le mot magique" passes).
-const MAGIC_WORDS = ["mot magique", "mot de passe"];
-
-function normalize(value: string) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^(le|un) /, "");
-}
 
 // Remove and re-add around a reflow, or the shake only plays once.
 function shake() {
@@ -35,59 +19,46 @@ function shake() {
   el.classList.add("is-shaking");
 }
 
-async function submit() {
-  if (MAGIC_WORDS.includes(normalize(answer.value))) {
-    solved.value = true;
+function submit() {
+  console.log('subm')
+  if (pseudo.value.trim() !== "") {
     error.value = "";
-    await nextTick();
-    againEl.value?.focus();
     return;
   }
 
-  error.value =
-    answer.value.trim() === "" ? "Il faut taper quelque chose." : "Pas le bon mot.";
+  error.value = "Il te faut un pseudo pour continuer.";
   shake();
   inputEl.value?.select();
-}
-
-async function restart() {
-  solved.value = false;
-  answer.value = "";
-  error.value = "";
-  await nextTick();
-  inputEl.value?.focus();
 }
 </script>
 
 <template>
-  <form ref="formEl" autocomplete="off" novalidate @submit.prevent="submit">
-    <template v-if="!solved">
-      <h2>Ici, on entre sur invitation.</h2>
+  <form autocomplete="off" novalidate @submit.prevent="submit">
+    <h2>Nouvelle partie</h2>
+    <p class="description">Entrez votre pseudo pour commencer la partie.</p>
 
-      <label :for="inputId">Taper le mot magique</label>
+    <label :for="inputId">Pseudo</label>
 
-      <input
-        :id="inputId"
-        ref="inputEl"
-        v-model="answer"
-        name="word"
-        type="text"
-        autocorrect="off"
-        spellcheck="false"
-        :aria-describedby="messageId"
-        :aria-invalid="error !== ''"
-      />
-      <button type="submit">Entrer</button>
+    <input
+      :id="inputId"
+      ref="inputEl"
+      v-model="pseudo"
+      name="pseudo"
+      type="text"
+      maxlength="16"
+      autocorrect="off"
+      spellcheck="false"
+      required
+      :aria-describedby="messageId"
+      :aria-invalid="error !== ''"
+      @input="error = ''"
+    />
+    <button type="submit">Jouer</button>
 
-      <p :id="messageId" role="status" aria-live="polite">{{ error }}</p>
-    </template>
-
-    <template v-else>
-      <lucide-arrow-right aria-hidden="true" />
-      <h2>Bienvenue dans la communauté.</h2>
-      <p>Vous savez maintenant manipuler HTML-in-Canvas.</p>
-      <button ref="againEl" type="button" @click="restart">Recommencer</button>
-    </template>
+    <p :id="messageId" class="field-error" role="status" v-if="error">
+      <lucide-octagon-alert aria-hidden="true" />
+      {{ error }}
+    </p>
   </form>
 </template>
 
@@ -96,10 +67,10 @@ form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: stretch;
-  gap: 12px 16px;
+  gap: 16px;
   width: 650px;
   margin: 0 auto;
-  padding: 48px;
+  padding: var(--pad, 48px);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: 0 30px 80px #1e355226;
@@ -107,40 +78,43 @@ form {
 
 form > h2 {
   grid-column: 1 / -1;
-  margin: 0 0 20px;
+  margin: 0;
   color: var(--text);
-  font-size: 2.75rem;
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: 2.7rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+form > .description {
+  grid-column: 1 / -1;
+  margin: -4px 0 0;
+  color: var(--text-muted);
+  font-size: 1.45rem;
+  line-height: 1.35;
   text-wrap: balance;
 }
 
 form > label {
   grid-column: 1 / -1;
+  margin-top: 12px;
   color: var(--text-secondary);
-  font-size: 1.75rem;
+  font-size: 1.8rem;
+  font-weight: 600;
 }
 
 form > input {
   min-width: 0;
-  padding: 16px 18px;
+  padding: 16px 20px;
   color: var(--text);
   font: inherit;
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line-strong);
 }
 
 form > input:hover {
   background: var(--bg-deep);
-}
-
-form > input:focus-visible {
-  border-color: var(--line-strong);
-  background: var(--bg);
-  outline: 2px solid var(--accent-soft);
-  outline-offset: 2px;
 }
 
 form > input[aria-invalid="true"] {
@@ -148,37 +122,49 @@ form > input[aria-invalid="true"] {
 }
 
 form > button {
-  padding: 16px 24px;
-  font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 200ms;
-}
-
-form > button[type="submit"] {
+  padding: 16px 30px;
   color: #fff;
+  font: inherit;
+  font-size: 1.8rem;
+  font-weight: 600;
   background: var(--accent);
   border: 0;
+  cursor: pointer;
+  transition: background 150ms ease;
 }
 
-form > button[type="submit"]:hover {
-  background: var(--accent-bright);
+form > button:hover {
+  background: color-mix(in srgb, var(--accent), black 20%);
 }
 
-form > button:focus-visible {
-  outline: 2px solid var(--accent);
+form > button:active {
+  background: color-mix(in srgb, var(--accent), black 40%);
+}
+
+form > button:focus-visible,
+form > input:focus-visible {
+  outline: 4px solid var(--accent);
   outline-offset: 2px;
 }
 
-form > p {
+form > input:user-invalid:focus-visible {
+  outline-color: var(--error);
+}
+
+form > .field-error {
+  display: flex;
   grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
   min-height: 1.2em;
   margin: 0;
   color: var(--error);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   line-height: 1.2;
+}
+
+form > .field-error svg {
+  flex: none;
 }
 
 form > input.is-shaking {
@@ -203,42 +189,59 @@ form > input.is-shaking {
   }
 }
 
-/* Win state: one column, left aligned. */
-form:has(> button[type="button"]) {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  align-items: flex-start;
+/* Usages that need the form to reflow size a wrapper and give it
+   `container: form-card / inline-size`. */
+
+/* Narrow: one column, input and button full width. */
+@container form-card (max-width: 649px) {
+  form {
+    --pad: 40px;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-form:has(> button[type="button"]) > svg {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 20px;
-  color: var(--accent);
-  stroke-width: 2;
-}
+/* Wide: two panels, title and description on a tinted side. */
+@container form-card (min-width: 850px) {
+  form {
+    --split: calc(50%);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr);
+    column-gap: calc(var(--pad, 48px) * 2);
+    row-gap: 8px;
+    background: linear-gradient(
+      90deg,
+      var(--bg) calc(var(--split) - 1px),
+      var(--line) 0 var(--split),
+      var(--surface) 0
+    );
+  }
 
-form:has(> button[type="button"]) > h2 {
-  margin-bottom: 32px;
-}
+  form > h2 {
+    grid-area: 1 / 1;
+  }
 
-form:has(> button[type="button"]) > p {
-  margin: 0 0 28px;
-  color: var(--text-muted);
-  font-size: 1.5rem;
-  line-height: 1.4;
-}
+  form > .description {
+    grid-area: 2 / 1 / span 2;
+    margin-top: 8px;
+  }
 
-form > button[type="button"] {
-  padding: 14px 24px;
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid var(--accent);
-}
+  form > label {
+    grid-area: 1 / 2;
+    align-self: end;
+    margin-top: 0;
+  }
 
-form > button[type="button"]:hover {
-  color: #fff;
-  background: var(--accent);
+  form > input {
+    grid-area: 2 / 2;
+  }
+
+  form > button {
+    grid-area: 3 / 2;
+    padding-block: 18px;
+    margin-top: 16px;
+  }
+
+  form > .field-error {
+    grid-area: 4 / 2;
+  }
 }
 </style>

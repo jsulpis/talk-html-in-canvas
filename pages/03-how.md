@@ -18,10 +18,11 @@ title: HTML
 
 ```html
 <form>
-  <h2>Ici, on entre sur invitation.</h2>
-  <label for="word">Taper le mot magique</label>
-  <input id="word" type="text" />
-  <button type="submit">Entrer</button>
+  <h2>Nouvelle partie</h2>
+  <p>Entrez votre pseudo pour commencer la partie.</p>
+  <label for="pseudo">Pseudo</label>
+  <input id="pseudo" type="text" />
+  <button type="submit">Jouer</button>
 </form>
 ```
 
@@ -36,10 +37,11 @@ title: "HTML in Canvas"
 ```html
 <canvas>
   <form>
-    <h2>Ici, on entre sur invitation.</h2>
-    <label for="word">Taper le mot magique</label>
-    <input id="word" type="text" />
-    <button type="submit">Entrer</button>
+    <h2>Nouvelle partie</h2>
+    <p>Entrez votre pseudo pour commencer la partie.</p>
+    <label for="pseudo">Pseudo</label>
+    <input id="pseudo" type="text" />
+    <button type="submit">Jouer</button>
   </form>
 </canvas>
 ```
@@ -56,10 +58,11 @@ subtitle: "Attributs"
 ```html {|1|1,2}
 <canvas content="drawable">
   <form drawable>
-    <h2>Ici, on entre sur invitation.</h2>
-    <label for="word">Taper le mot magique</label>
-    <input id="word" type="text" />
-    <button type="submit">Entrer</button>
+    <h2>Nouvelle partie</h2>
+    <p>Entrez votre pseudo pour commencer la partie.</p>
+    <label for="pseudo">Pseudo</label>
+    <input id="pseudo" type="text" />
+    <button type="submit">Jouer</button>
   </form>
 </canvas>
 ```

@@ -3,7 +3,12 @@ import CodePanel from "../shared/CodePanel.vue";
 import FormCanvas from "./FormCanvas.vue";
 
 withDefaults(
-  defineProps<{ attributes?: boolean; paint?: boolean; listen?: boolean; count?: boolean }>(),
+  defineProps<{
+    attributes?: boolean;
+    paint?: boolean;
+    listen?: boolean;
+    count?: boolean;
+  }>(),
   {
     attributes: true,
     paint: true,
@@ -15,7 +20,12 @@ withDefaults(
 
 <template>
   <div class="canvas-demo">
-    <FormCanvas :attributes="attributes" :paint="paint" :listen="listen" :count="count" />
+    <FormCanvas
+      :attributes="attributes"
+      :paint="paint"
+      :listen="listen"
+      :count="count"
+    />
 
     <CodePanel><slot /></CodePanel>
   </div>
@@ -26,7 +36,8 @@ withDefaults(
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 56px;
+  width: calc(100% + 80px);
+  margin-left: -80px;
 }
 
 :deep(.code-panel) {
