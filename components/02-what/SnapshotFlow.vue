@@ -252,8 +252,8 @@ onUnmounted(() => clearTimeout(timer));
 
 .flow-note-eye {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   color: var(--accent);
   stroke-width: 1.5;
 }
@@ -265,14 +265,14 @@ onUnmounted(() => clearTimeout(timer));
   margin: 0;
   padding: 0;
   color: var(--text-body);
-  font-size: 1.75rem;
+  font-size: 2rem;
   line-height: 1.35;
   list-style: none;
 }
 
 .flow-note-arrow {
   position: absolute;
-  bottom: calc(100% + 85px);
+  bottom: calc(100% + 80px);
   left: 50%;
   width: 52px;
   height: 52px;

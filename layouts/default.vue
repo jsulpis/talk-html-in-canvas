@@ -6,11 +6,18 @@ defineProps<{
 
 <template>
   <Slide class="default">
-    <main class="default-content" :class="{ 'has-subtitle': frontmatter.subtitle }">
+    <main
+      class="default-content"
+      :class="{ 'has-subtitle': frontmatter.subtitle }"
+    >
       <slot />
     </main>
-    <h1 v-if="frontmatter.title" class="default-title title-pixels">{{ frontmatter.title }}</h1>
-    <p v-if="frontmatter.subtitle" class="default-subtitle">{{ frontmatter.subtitle }}</p>
+    <h1 v-if="frontmatter.title" class="default-title title-pixels">
+      {{ frontmatter.title }}
+    </h1>
+    <p v-if="frontmatter.subtitle" class="default-subtitle">
+      {{ frontmatter.subtitle }}
+    </p>
     <SlideFooter label="@jsulpis" />
   </Slide>
 </template>
@@ -30,7 +37,7 @@ defineProps<{
 }
 
 .default-content.has-subtitle {
-  padding-top: 220px;
+  padding-top: 200px;
 }
 
 .default-title {

@@ -20,7 +20,6 @@ const cards: RecapCard[] = [
     title: "Quoi ?",
     items: [
       ["HTML → snapshot → texture → canvas"],
-      ["sémantique du HTML + graphismes du canvas"],
       ["incubation (WICG)"],
     ],
   },
@@ -66,7 +65,6 @@ const cards: RecapCard[] = [
       v-click="index + 1"
     >
       <header>
-        <span class="recap-num">{{ card.num }}</span>
         <h2>{{ card.title }}</h2>
       </header>
       <ul>

@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 // The type is a real <input> drawn into the canvas with drawElementImage() 
 // instead of ctx.fillText(), then the glyphs are painted on the same 2D canvas.
 const FONT_FAMILY = "serif";
-const ROWS = 120;
+const ROWS = 100;
 const BIG_GLYPH = 0.15; // one cell in ten gets the oversized glyph
 const TEXT_FILL = 0.69; // how much of the canvas width the text fills
 const SS = 2; // mask supersampling, keeps features thinner than a cell

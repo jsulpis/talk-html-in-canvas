@@ -69,6 +69,12 @@ subtitle: "Attributs"
 
 </CanvasDemo>
 
+<style>
+  .canvas-demo {
+    margin-top: -80px;
+  }
+</style>
+
 ---
 clicks: 3
 title: "HTML-in-Canvas 2/3"
@@ -396,6 +402,7 @@ canvas.updateElementGeometry(form, { canvasTransform: mvpMatrix });
 layout: default
 title: "HTML-in-Canvas 3/3"
 subtitle: "Géométrie"
+disabled: true
 ---
 
 <CodePanel>
