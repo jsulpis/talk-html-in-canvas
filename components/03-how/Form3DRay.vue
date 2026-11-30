@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useSlideContext } from "@slidev/client";
 import { showOverview } from "@slidev/client/state/storage.ts";
 import { glCanvas, updateElementMatrix } from "@radiancejs/gl";
-import { mat4 } from "gl-matrix";
+import { mat4, vec4 } from "gl-matrix";
 
 import FormCard from "../shared/FormCard.vue";
 
@@ -28,8 +28,12 @@ const HALF_THICKNESS = CARD_HEIGHT * 0.4;
 // flat face and the corners bulge by this radius.
 const CORNER_RADIUS = HALF_THICKNESS * 0.3;
 const FLOOR_GAP = CARD_HEIGHT * 0.27;
-const FLOOR_Y = -(CARD_HEIGHT + FLOOR_GAP);
 const AO_STRENGTH = 0.4;
+
+// The box is scaled down when the canvas gets narrow, so it never runs past
+// the frame: these are the NDC half extents it may reach (1 = canvas edge).
+const MAX_NDC_X = 0.76;
+const MAX_NDC_Y = 0.9;
 
 // Eye above the box, looking down at the floor like the Shadertoy.
 const VIEW = mat4.lookAt(
@@ -56,9 +60,49 @@ function swayPose(time: number) {
   return pose;
 }
 
+// The form's height at mount is the reference: a taller form (error line) then
+// grows the box instead of stretching the texture over a narrower card.
+let baseHeight = 0;
+
 function halfSize(form: HTMLElement) {
-  const aspect = form.offsetWidth / form.offsetHeight;
-  return [CARD_HEIGHT * aspect, CARD_HEIGHT, HALF_THICKNESS];
+  if (!baseHeight) baseHeight = form.offsetHeight;
+  const scale = CARD_HEIGHT / baseHeight;
+  return [
+    form.offsetWidth * scale,
+    form.offsetHeight * scale,
+    HALF_THICKNESS,
+  ];
+}
+
+// Uniform scale keeping the box inside the canvas, whatever its aspect.
+// Without it a wide form is clipped by narrow canvases.
+function fitScale(form: HTMLElement, width: number, height: number) {
+  const [x, y, z] = halfSize(form);
+  const vp = viewProjection(width, height);
+  const corner = vec4.create();
+  let maxX = 0;
+  let maxY = 0;
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        vec4.set(corner, sx * x, sy * y, sz * z, 1);
+        vec4.transformMat4(corner, corner, vp);
+        maxX = Math.max(maxX, Math.abs(corner[0] / corner[3]));
+        maxY = Math.max(maxY, Math.abs(corner[1] / corner[3]));
+      }
+    }
+  }
+  return Math.min(1, MAX_NDC_X / maxX, MAX_NDC_Y / maxY);
+}
+
+function boxModel(
+  form: HTMLElement,
+  time: number,
+  width: number,
+  height: number,
+) {
+  const scale = fitScale(form, width, height);
+  return mat4.scale(mat4.create(), swayPose(time), [scale, scale, scale]);
 }
 
 // Flat faces of the rounded box, inset by the corner radius.
@@ -68,11 +112,20 @@ function boxSize(form: HTMLElement) {
 }
 
 // The DOM form sits on the flat front face, so hit testing matches the texture.
-function frontModel(form: HTMLElement, time: number) {
+function frontModel(
+  form: HTMLElement,
+  time: number,
+  width: number,
+  height: number,
+) {
   const [x, y, z] = boxSize(form);
   const plane = mat4.fromScaling(mat4.create(), [x, y, 1]);
   mat4.translate(plane, plane, [0, 0, z + CORNER_RADIUS]);
-  return mat4.multiply(mat4.create(), swayPose(time), plane);
+  return mat4.multiply(
+    mat4.create(),
+    boxModel(form, time, width, height),
+    plane,
+  );
 }
 
 const vertex = /* glsl */ `
@@ -284,6 +337,7 @@ function init() {
 
   form = el.querySelector<HTMLElement>("form");
   if (!form) return;
+  baseHeight = form.offsetHeight;
 
   renderer = glCanvas({
     canvas: el,
@@ -299,19 +353,31 @@ function init() {
           mat4.create(),
           viewProjection(canvasResolution[0], canvasResolution[1]),
         ),
-      uBoxModel: ({ time }) => swayPose(time),
-      uBoxInverse: ({ time }) => mat4.invert(mat4.create(), swayPose(time)),
+      uBoxModel: ({ time, canvasResolution }) =>
+        boxModel(form!, time, canvasResolution[0], canvasResolution[1]),
+      uBoxInverse: ({ time, canvasResolution }) =>
+        mat4.invert(
+          mat4.create(),
+          boxModel(form!, time, canvasResolution[0], canvasResolution[1]),
+        ),
       uCameraPosition: CAMERA_POSITION,
       uBoxSize: () => boxSize(form!).map((v) => v / CARD_HEIGHT),
       uBoxRadius: () => halfSize(form!),
       uCornerRadius: CORNER_RADIUS / CARD_HEIGHT,
-      uFloorY: FLOOR_Y,
+      uFloorY: ({ canvasResolution }) =>
+        -(halfSize(form!)[1] + FLOOR_GAP) *
+        fitScale(form!, canvasResolution[0], canvasResolution[1]),
       uCanvasResolution: ({ canvasResolution }) => canvasResolution,
       uFormMvpMatrix: ({ time, canvasResolution }) =>
         mat4.multiply(
           mat4.create(),
           viewProjection(canvasResolution[0], canvasResolution[1]),
-          frontModel(form!, time),
+          frontModel(
+            form!,
+            time,
+            canvasResolution[0],
+            canvasResolution[1],
+          ),
         ),
     },
     attributes: {
@@ -375,7 +441,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="frame">
     <canvas ref="canvas" content="drawable" class="form-3d-ray">
-      <FormCard drawable />
+      <div class="card">
+        <FormCard drawable />
+      </div>
     </canvas>
   </div>
 </template>
@@ -388,7 +456,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(1300px, 88%);
+  width: min(1100px, 88%);
   min-width: 520px;
   max-width: 1600px;
   height: 92%;
@@ -404,9 +472,18 @@ onBeforeUnmount(() => {
   touch-action: none;
 }
 
-/* The card follows the canvas width through the form aspect. */
-.frame :deep(form) {
-  width: 50%;
+/* The card is the container FormCard queries. Capped so its aspect stays
+   card-like: a full-width form makes the box wider than the camera frustum. */
+.card {
+  width: 60%;
   min-width: 340px;
+  container-type: inline-size;
+  container-name: form-card;
+  --pad: 40px;
+}
+
+.card :deep(form) {
+  width: 100%;
+  margin: 0;
 }
 </style>
