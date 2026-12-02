@@ -1,7 +1,8 @@
 <template>
   <article class="glass-card">
     <p class="eyebrow">radiancejs.dev</p>
-    <h2>Radiance<br /><span>Lightweight, reactive WebGL library</span></h2>
+    <h2>Radiance</h2>
+    <p class="tagline">Lightweight, reactive WebGL library</p>
     <p class="lead">
       A small toolkit for fragment shaders, post effects, and GPU simulations.
     </p>
@@ -47,13 +48,17 @@ h2 {
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1;
-  margin-block: 12px 16px;
+  margin-block: 12px 0;
+}
 
-  span {
-    color: var(--text-secondary);
-    font-weight: 700;
-    font-size: .9em;
-  }
+/* Kept as its own block: browser translation rewrites text nodes in place and
+   can reorder inline runs, which used to swap the title and this line. */
+.tagline {
+  color: var(--text-secondary);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 16px;
 }
 
 .lead {

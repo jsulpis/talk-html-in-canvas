@@ -1,5 +1,6 @@
 ---
 theme: none
+lang: fr
 title: HTML-in-Canvas
 info: HTML-in-Canvas
 layout: cover
