@@ -7,7 +7,7 @@
 <style scoped>
 @font-face {
   font-family: "A Dripping Marker";
-  src: url("/adrip1.ttf") format("opentype");
+  src: url("/GrimeSlimeDripping-Regular.ttf") format("opentype");
   ascent-override: 60%;
   descent-override: 10%;
   line-gap-override: 0%;
@@ -33,7 +33,7 @@
 .brick-card h2 {
   margin: 0;
   font-family: "A Dripping Marker", cursive;
-  font-size: 600px;
+  font-size: 400px;
   font-weight: 400;
   line-height: 0.5;
   transform: rotate(-3deg);
