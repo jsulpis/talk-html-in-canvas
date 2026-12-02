@@ -19,7 +19,7 @@ const cards: RecapCard[] = [
     num: "02",
     title: "Quoi ?",
     items: [
-      ["HTML → snapshot → texture → canvas"],
+      ["HTML → texture → canvas"],
       ["incubation (WICG)"],
     ],
   },

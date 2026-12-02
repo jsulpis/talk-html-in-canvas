@@ -15,3 +15,10 @@ title: "En Bref"
 ---
 
 <Recap />
+
+---
+layout: default
+---
+
+<ReferenceQr />
+
