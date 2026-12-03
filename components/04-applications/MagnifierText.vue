@@ -285,17 +285,16 @@ watch(
   >
     <div ref="sourceEl" drawable class="magnifier-source">
       <p>
-        Une seule source, deux rendus. À gauche, le paragraphe est composé une
-        première fois à sa taille naturelle : le navigateur met le texte en
-        page, choisit les césures, empile les lignes, puis rasterise le tout en
-        une seule image. À droite, exactement la même image est rééchantillonnée
-        avec un facteur d'agrandissement. Rien n'est recalculé : ni la mise en
-        page, ni les polices, ni la sélection, ni l'arbre d'accessibilité. La
-        loupe se contente de relire les pixels déjà produits : elle découpe un
-        petit carré dans la texture, l'étire sur le verre et laisse le reste
-        intact. Le résultat reste net, parce que la texture a été capturée à la
-        densité de l'écran, pas à un format figé. Déplacez la souris sur le
-        texte : c'est la même matière, à deux échelles.
+        Partout où domine la culture communicationnelle, les responsables
+        peuvent faire interagir les focus projet. À travers l'adaptabilité
+        opérationnelle, la réponse reste la même : revitaliser les frameworks
+        métier. Concomitamment à la gouvernance accélérationnelle, les
+        fournisseurs vont transformer les applications conseil. Là où les
+        benchmarks désignent la culture interventionnelle, les acteurs du
+        secteur vont impacter les atouts intermédiaires. Indépendamment d'une
+        forte croissance durable, le marché exige de faire interagir les
+        workshops infrastructures. Pour optimiser la synergie opérationnelle, la
+        réponse est simple : habiliter les cibles chiffrables.
       </p>
     </div>
   </canvas>
@@ -306,7 +305,7 @@ watch(
   display: block;
   width: 100%;
   height: auto;
-  margin: 0 auto;
+  margin: 5rem auto 0;
   cursor: text;
 }
 
