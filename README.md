@@ -1,11 +1,5 @@
-# Welcome to [Slidev](https://github.com/slidevjs/slidev)!
+# HTML-in-Canvas
 
-To start the slide show:
+Introducing the HTML-in-Canvas API: the problems it solves, how it works, and usage examples.
 
-- `pnpm install`
-- `pnpm dev`
-- visit <http://localhost:3030>
-
-Edit the [slides.md](./slides.md) to see the changes.
-
-Learn more about Slidev at the [documentation](https://sli.dev/).
+Details and references: https://www.jsulpis.dev/talks/html-in-canvas
