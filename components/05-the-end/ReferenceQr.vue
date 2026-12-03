@@ -46,8 +46,8 @@ const socials = [
 </script>
 
 <template>
-  <figure v-if="$event.date" class="reference-qr">
-    <div class="reference-qr-sponsor">
+  <figure class="reference-qr">
+    <div v-if="$event.date" class="reference-qr-sponsor">
       <span class="reference-qr-thanks">
         Merci à eux !
         <lucide-undo />
@@ -57,7 +57,7 @@ const socials = [
 
     <div
       class="reference-qr-code"
-      v-html="renderQr(feedbackUrl($event.date))"
+      v-html="renderQr(feedbackUrl($event.date) || talkBaseUrl)"
     />
 
     <div class="reference-qr-body">
